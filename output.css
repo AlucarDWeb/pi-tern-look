@@ -39,6 +39,12 @@ html[data-tern-look] {
 		--semantic-dimension-size-max-width-text: none;
 	}
 
+	/* Elanor's `text-wrap: pretty` ends lines early to even them out, in WebKit every line of a paragraph. Pi Roam turns
+	 * it off for answers and messages, but not for a thought or a step's notes. */
+	html[data-tern-look] :is([class*="_column_column"], [data-transcript-steps]) p {
+		text-wrap: wrap;
+	}
+
 	/* A run's lines (its steps, its thoughts, Working…) one against the other: each is a target 40px tall with a fill of
 	 * 28px, so their fills stand 12px apart. */
 	html[data-tern-look] [data-row-key]:is([data-row-key^="act:"], [data-row-key^="s:"], [data-row-key^="th:"]) {
