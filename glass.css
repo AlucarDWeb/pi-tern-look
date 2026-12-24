@@ -1,0 +1,89 @@
+/* Tern's see-through window: the desktop, blurred, behind the frame and, fainter, behind the panes.
+ *
+ * Tern's window lets the desktop through; Pi Roam's is opaque, so the page draws the desktop's picture itself
+ * (backdrop.ts, wallpaper.ts), placed as the window lies on the screen. `data-tern-glass` is on `<html>` only while there
+ * is a picture. The opacities are what Tern gives its page and panes at an Opacity of 60 (its default: "Like Tern") and
+ * 35 ("More"): in the light 5% + 95% of it and 50% + 50% of it, in the dark 100% - 155% of what it lacks, and itself. */
+
+@media (width >= 48rem) {
+	html[data-tern-look][data-tern-glass] {
+		--tern-ink-on-frame: color-mix(in srgb, var(--tern-ink) 65%, var(--tern-ink-3));
+		--tern-page-through: light-dark(
+			color-mix(in srgb, var(--tern-frame) 62%, transparent),
+			color-mix(in srgb, var(--tern-frame) 38%, transparent)
+		);
+		--tern-pane-through: light-dark(
+			color-mix(in srgb, var(--tern-pane) 80%, transparent),
+			color-mix(in srgb, var(--tern-pane) 60%, transparent)
+		);
+	}
+
+	html[data-tern-look][data-tern-glass="clear"] {
+		--tern-page-through: light-dark(color-mix(in srgb, var(--tern-frame) 38%, transparent), transparent);
+		--tern-pane-through: light-dark(
+			color-mix(in srgb, var(--tern-pane) 67%, transparent),
+			color-mix(in srgb, var(--tern-pane) 35%, transparent)
+		);
+	}
+
+	html[data-tern-look][data-tern-glass] body {
+		background: var(--tern-page-through);
+	}
+
+	/* Under the body's own background, over the page's: the frame's colour, should the picture not come. */
+	html[data-tern-look][data-tern-glass] body::before {
+		content: "";
+		position: fixed;
+		z-index: -1;
+		inset: 0;
+		background:
+			var(--tern-backdrop) var(--tern-desk-x, 0) var(--tern-desk-y, 0) / var(--tern-desk-w, 100vw)
+			var(--tern-desk-h, 100vh) no-repeat;
+		transition:
+			background-position 0.4s var(--tern-out),
+			background-size 0.4s var(--tern-out);
+		pointer-events: none;
+	}
+
+	/* The frame is the body's: what lies on it draws none of its own, or it would count twice. */
+	html[data-tern-look][data-tern-glass] [data-frame],
+	html[data-tern-look][data-tern-glass] [data-frame] > header[data-title-bar]:not([data-top-bar="row"]),
+	html[data-tern-look][data-tern-glass] aside[data-coding-sidebar],
+	html[data-tern-look][data-tern-glass]
+		[data-coding-app]:has([data-title-row])
+		> aside[data-coding-sidebar][data-collapsed] {
+		background: transparent;
+	}
+
+	/* Quiet text straight on the frame, over whatever the desktop is: nearer the ink. */
+	html[data-tern-look][data-tern-glass]
+	:is(aside[data-coding-sidebar], [data-frame] > header[data-title-bar], [data-pane-tabs]) {
+		--tern-ink-3: var(--tern-ink-on-frame);
+		--semantic-color-text-secondary: var(--tern-ink-on-frame) !important;
+		--semantic-color-icon-secondary: var(--tern-ink-on-frame) !important;
+	}
+
+	html[data-tern-look][data-tern-glass] [data-frame] > main:not(:has([data-coding-app])),
+	html[data-tern-look][data-tern-glass] [data-coding-app] > main:not(:has([data-pane-layout])),
+	html[data-tern-look][data-tern-glass] [data-pane-body] {
+		background: var(--tern-pane-through);
+	}
+
+	/* Where a conversation runs under the pane's top and its composer it faded into the pane's colour, which through glass
+	 * is a dark band: it blurs away instead, as under Tern's dock. */
+	html[data-tern-look][data-tern-glass] [class*="plain_list_fade"],
+	html[data-tern-look][data-tern-glass] [class*="coding_dockLine"]::before {
+		background: transparent;
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+	}
+}
+
+/* More contrast, or no transparency: the solid page, as Tern's. */
+/* biome-ignore lint/correctness/noUnknownMediaFeatureName: Media Queries 5; a browser without it skips the query. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+	html[data-tern-look][data-tern-glass][data-tern-glass] {
+		--tern-page-through: var(--tern-frame);
+		--tern-pane-through: var(--tern-pane);
+	}
+}

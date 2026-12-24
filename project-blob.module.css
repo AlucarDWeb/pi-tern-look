@@ -1,0 +1,48 @@
+/* A project's blob (project-blob.tsx). Its colours are tern.css's: `--tern-row` is the project's hue. */
+
+.blob,
+html[data-tern-look] :is(.folder, .openFolder) {
+	display: none;
+}
+
+html[data-tern-look] .blob {
+	display: block;
+	flex: none;
+	/* A little over the icon's box, which keeps its place in the row. */
+	inline-size: calc(100% + 4px);
+	block-size: calc(100% + 4px);
+	margin: -2px;
+	overflow: visible;
+	/* Quieter than the project the person is in (tern.css), whose blob is the hue itself. */
+	fill: color-mix(in srgb, var(--tern-row) 82%, var(--tern-frame));
+	transition: fill 0.15s var(--tern-ease);
+}
+
+/* In the colour behind the rail, as holes in the body. */
+.eyes {
+	fill: none;
+	stroke: var(--tern-frame);
+	stroke-width: 12.5px;
+	stroke-linecap: round;
+}
+
+.folder {
+	display: contents;
+}
+
+.openFolder {
+	display: none;
+}
+
+[aria-expanded="true"] .folder {
+	display: none;
+}
+
+[aria-expanded="true"] .openFolder {
+	display: contents;
+}
+
+:is(.folder, .openFolder) > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}

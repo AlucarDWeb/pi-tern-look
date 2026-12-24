@@ -1,0 +1,36 @@
+{
+	"name": "pi-tern-look",
+	"version": "0.1.0",
+	"description": "A Pi Roam plugin that dresses it as Tern: its fonts, 102 themes, see-through window and motion.",
+	"license": "MIT",
+	"author": "Ferdinando Furci",
+	"homepage": "https://github.com/AlucarDWeb/pi-tern-look",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/AlucarDWeb/pi-tern-look.git"
+	},
+	"keywords": [
+		"pi-roam",
+		"pi-roam-plugin",
+		"tern",
+		"theme"
+	],
+	"type": "module",
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.11.0",
+		"@biomejs/biome": "2.3.5",
+		"@types/node": "22.19.19",
+		"typescript": "7.1.1-rc"
+	},
+	"scripts": {
+		"format": "biome check --write .",
+		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
+		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\""
+	}
+}

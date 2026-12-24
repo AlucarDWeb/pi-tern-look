@@ -1,0 +1,871 @@
+/* Tern's look over Pi Roam's page.
+ *
+ * Values are Tern's own: theme.css of its kit, with the colours it resolves for the Abyss (dark) and Classic (light)
+ * themes (themes.ts has every theme). Elanor draws from `--semantic-*` tokens, so most of the look is those tokens set
+ * again; the rest is what no token reaches (the islands, the pill tabs, glass, motion), hooked on `data-*` attributes where Pi Roam has them and on
+ * Elanor's module class names (`popover-module_popup__…`) where it doesn't.
+ *
+ * `html[data-tern-look]` is on for both looks; `="tern"` adds the colours. `!important` on tokens beats the inline ones
+ * another theme plugin writes on `<html>`. */
+
+@font-face {
+	font-family: "Geist";
+	src: url("./fonts/Geist.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Geist";
+	src: url("./fonts/Geist-Italic.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Ioskeley Mono Term";
+	src: url("./fonts/IoskeleyMonoTerm-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Ioskeley Mono Term";
+	src: url("./fonts/IoskeleyMonoTerm-Medium.woff2") format("woff2");
+	font-weight: 500 600;
+	font-display: swap;
+}
+
+/* Icons a prompt or a listing prints, private-use characters no text font has. */
+@font-face {
+	font-family: "Tern Symbols";
+	src: url("./fonts/SymbolsNerdFont.woff2") format("woff2");
+	font-display: swap;
+	unicode-range: U+23FB-23FE, U+2B58, U+E000-F8FF, U+F0001-F1AF0;
+}
+
+/* ── Fonts, shape and motion ─────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] {
+	/* What the rules below draw with; the full look replaces the colours. */
+	--tern-frame: var(--semantic-color-background-surface);
+	--tern-pane: var(--semantic-color-background-canvas);
+	--tern-card: var(--semantic-color-background-surface);
+	--tern-float: var(--semantic-color-background-surface);
+	--tern-ink: var(--semantic-color-text-primary);
+	--tern-ink-3: var(--semantic-color-text-secondary);
+	--tern-accent: var(--semantic-color-focus-ring);
+	--tern-line-1: color-mix(in srgb, var(--tern-ink) 6%, transparent);
+	--tern-line-2: color-mix(in srgb, var(--tern-ink) 9%, transparent);
+	--tern-line-3: color-mix(in srgb, var(--tern-ink) 14%, transparent);
+	--tern-fill-2: color-mix(in srgb, var(--tern-ink) 6%, transparent);
+	--tern-fill-3: color-mix(in srgb, var(--tern-ink) 10%, transparent);
+	--tern-fill-4: color-mix(in srgb, var(--tern-ink) 15%, transparent);
+	--tern-selected: var(--tern-fill-3);
+	--tern-hue-1: var(--semantic-color-text-message-sender-1);
+	--tern-hue-2: var(--semantic-color-text-message-sender-2);
+	--tern-hue-3: var(--semantic-color-text-message-sender-3);
+	--tern-hue-4: var(--semantic-color-text-message-sender-4);
+	--tern-hue-5: var(--semantic-color-text-message-sender-5);
+	--tern-hue-6: var(--semantic-color-text-message-sender-6);
+
+	--tern-gap: 6px;
+	--tern-r-row: 6px;
+	--tern-r-control: 8px;
+	--tern-r-card: 12px;
+	--tern-r-panel: 16px;
+	--tern-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--tern-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+	--tern-glass: color-mix(in srgb, var(--tern-float) 70%, transparent);
+	--tern-glass-filter: blur(30px) saturate(180%);
+	--tern-pop-edge: light-dark(rgb(0 0 0 / 17%), rgb(0 0 0 / 60%));
+	--tern-pop-shadow:
+		0 0 0 0.5px var(--tern-pop-edge), 0 1px 2px light-dark(rgb(0 0 0 / 1.5%), rgb(0 0 0 / 35%)), 0 3px 8px
+		light-dark(rgb(0 0 0 / 2.5%), rgb(0 0 0 / 30%)), 0 8px 21px -7px light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 55%));
+	--tern-modal-shadow:
+		0 0 0 0.5px var(--tern-pop-edge), 0 1px 3px light-dark(rgb(0 0 0 / 1%), rgb(0 0 0 / 40%)), 0 4px 10px
+		light-dark(rgb(0 0 0 / 2%), rgb(0 0 0 / 35%)), 0 10px 24px -8px light-dark(rgb(0 0 0 / 11%), rgb(0 0 0 / 60%));
+
+	/* `--own-font-*`: the fonts the person chose (font-wear.ts). */
+	--primitive-font-family-sans-serif:
+		var(--own-font-ui, "Geist"), "Geist", -apple-system, "SF Pro Text", system-ui, sans-serif;
+	--primitive-font-family-mono:
+		var(--own-font-code, "Ioskeley Mono Term"), "Ioskeley Mono Term", "Tern Symbols", ui-monospace, "SF Mono",
+		SFMono-Regular, "Menlo", monospace;
+	--semantic-font-family-ui: var(--primitive-font-family-sans-serif);
+	--semantic-font-family-prose: var(--primitive-font-family-sans-serif);
+
+	--semantic-dimension-radius-small: var(--tern-r-row) !important;
+	--semantic-dimension-radius-medium: var(--tern-r-control) !important;
+	--semantic-dimension-radius-large: var(--tern-r-card) !important;
+	--semantic-dimension-radius-full: 100rem !important;
+	--semantic-dimension-travel-press: 0rem;
+	--semantic-shadow-popup: var(--tern-pop-shadow);
+
+	--semantic-transition-feedback-duration: 150ms;
+	--semantic-transition-feedback-timing-function: var(--tern-ease);
+	--semantic-transition-movement-popup-duration: 220ms;
+	--semantic-transition-movement-popup-timing-function: var(--tern-out);
+	--semantic-transition-movement-indicator-timing-function: var(--tern-out);
+	--semantic-transition-movement-navigation-timing-function: var(--tern-out);
+	--semantic-transition-movement-drawer-timing-function: var(--tern-out);
+	--semantic-transition-movement-disclosure-timing-function: var(--tern-out);
+
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Tern's type and control sizes, where a pointer works them: 13px interface, 14px copy, 28px controls. A phone keeps
+ * Pi Roam's own (a field under 16px zooms on iOS). */
+@media (width >= 48rem) {
+	html[data-tern-look] {
+		--semantic-typography-ui-primary-font-size: 0.8125rem;
+		--semantic-typography-ui-label-font-size: 0.8125rem;
+		--semantic-typography-ui-secondary-font-size: 0.8125rem;
+		--semantic-typography-ui-tertiary-font-size: 0.75rem;
+		--semantic-typography-ui-tertiary-font-weight: 400;
+		--semantic-typography-ui-lead-font-size: 0.9375rem;
+		--semantic-typography-ui-search-dialog-input-font-size: 1rem;
+		--semantic-typography-prose-primary-font-size: 0.875rem;
+		--semantic-typography-prose-primary-line-height: 1.6;
+		--semantic-typography-prose-secondary-font-size: 0.8125rem;
+		--semantic-typography-code-primary-font-size: 0.8125rem;
+		--semantic-typography-code-secondary-font-size: 0.78125rem;
+		--semantic-typography-code-secondary-line-height: 1.55;
+
+		--semantic-typography-heading-app-1-font-size: 1.625rem;
+		--semantic-typography-heading-app-1-font-weight: 550;
+		--semantic-typography-heading-app-2-font-size: 1.375rem;
+		--semantic-typography-heading-app-2-font-weight: 550;
+		--semantic-typography-heading-app-3-font-size: 1.1875rem;
+		--semantic-typography-heading-app-3-font-weight: 550;
+		--semantic-typography-heading-app-4-font-size: 1.0625rem;
+		--semantic-typography-heading-app-4-font-weight: 550;
+		--semantic-typography-heading-app-5-font-size: 0.9375rem;
+		--semantic-typography-heading-app-5-font-weight: 550;
+		--semantic-typography-heading-app-6-font-size: 0.875rem;
+
+		--semantic-dimension-size-medium: 1.75rem;
+		--semantic-dimension-size-icon: 1rem;
+		--semantic-dimension-size-top-navigation: 2.75rem;
+	}
+}
+
+/* ── Colours: Abyss, and Classic in the light ────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look="tern"] {
+	/* The two default themes; the ones the person picked are the same names inline on `<html>` (theme.ts). */
+	--tern-frame: light-dark(#eeeeee, #000000);
+	--tern-pane: light-dark(#f8f8f8, #05070b);
+	--tern-card: light-dark(#f3f3f3, #0f1217);
+	--tern-float: light-dark(#f2f2f2, #13161b);
+	--tern-ink: light-dark(#3b3b3b, #c8d6e5);
+	--tern-ink-3: light-dark(#676767, #92a1b1);
+	--tern-accent: light-dark(#007173, #3fd3ff);
+	--tern-accent-ink: light-dark(#007173, #3fd3ff);
+	--tern-accent-fill: light-dark(#007173, #007ca1);
+	--tern-ok: light-dark(#497549, #35c28a);
+	--tern-ok-ink: light-dark(#447044, #3bc68e);
+	--tern-ok-fill: light-dark(#497549, #007e4e);
+	--tern-warn: light-dark(#8e6716, #f2b04c);
+	--tern-warn-ink: light-dark(#825b00, #f2b04c);
+	--tern-warn-fill: light-dark(#8e6716, #a56800);
+	--tern-bad: light-dark(#a24e4e, #e85b5b);
+	--tern-bad-ink: light-dark(#994646, #ff7774);
+	--tern-bad-fill: light-dark(#a24e4e, #cb4043);
+	--tern-code-comment: light-dark(#008000, #7287a3);
+	--tern-code-keyword: light-dark(#0000ff, #3fd3ff);
+	--tern-code-function: light-dark(#795e26, #f2b04c);
+	--tern-code-string: light-dark(#a31515, #6ee0ab);
+	--tern-code-number: light-dark(#007e52, #ff8080);
+	--tern-code-type: light-dark(#1b7791, #dda6ff);
+	--tern-code-variable: light-dark(#001080, #5aa4ff);
+	--tern-code-punctuation: light-dark(#000000, #8fa1b5);
+	--tern-md-heading: light-dark(#8e6716, #f2b04c);
+	--tern-md-code: light-dark(#436868, #5aa4ff);
+	--tern-md-bullet: light-dark(#497549, #3fd3ff);
+	--tern-md-quote: light-dark(#676767, #8fa1b5);
+	--tern-md-quote-border: light-dark(#676767, #5a6c88);
+	--tern-md-link: light-dark(#49719a, #3fd3ff);
+	--tern-thinking: light-dark(#676767, #8fa1b5);
+	--tern-tool-title: light-dark(#3b3b3b, #c8d6e5);
+	--tern-tool-output: light-dark(#676767, #8fa1b5);
+	--tern-command: light-dark(#497549, #3fd3ff);
+	--tern-path: light-dark(#005f87, #5aa4ff);
+	--tern-hue-1: light-dark(#007e52, #3fd3ff);
+	--tern-hue-2: light-dark(#007173, #35c28a);
+	--tern-hue-3: light-dark(#001080, #5aa4ff);
+	--tern-hue-4: light-dark(#5e6000, #dda6ff);
+	--tern-hue-5: light-dark(#bc05bc, #f2b04c);
+	--tern-hue-6: light-dark(#a24e4e, #e85b5b);
+
+	--tern-selected: light-dark(#ffffff, var(--tern-fill-3));
+	--tern-shade: light-dark(black, white);
+
+	--semantic-color-background-canvas: var(--tern-pane) !important;
+	--semantic-color-background-surface: var(--tern-card) !important;
+	--semantic-color-background-skeleton: var(--tern-fill-3) !important;
+	--semantic-color-background-activity: var(--tern-fill-2) !important;
+	--semantic-color-background-backdrop: light-dark(rgb(244 244 241 / 50%), rgb(0 0 0 / 55%)) !important;
+
+	--semantic-color-text-primary: var(--tern-ink) !important;
+	--semantic-color-text-secondary: var(--tern-ink-3) !important;
+	--semantic-color-text-link: var(--tern-accent-ink) !important;
+	--semantic-color-text-information: var(--tern-accent-ink) !important;
+	--semantic-color-text-positive: var(--tern-ok-ink) !important;
+	--semantic-color-text-warning: var(--tern-warn-ink) !important;
+	--semantic-color-text-negative: var(--tern-bad-ink) !important;
+	--semantic-color-text-on-primary-fill: #ffffff !important;
+	--semantic-color-text-on-inverse-fill: var(--tern-pane) !important;
+	--semantic-color-text-on-secondary-fill: var(--tern-ink) !important;
+	--semantic-color-text-on-secondary-fill-information: var(--tern-accent-ink) !important;
+	--semantic-color-text-on-secondary-fill-positive: var(--tern-ok-ink) !important;
+	--semantic-color-text-on-secondary-fill-warning: var(--tern-warn-ink) !important;
+	--semantic-color-text-on-secondary-fill-negative: var(--tern-bad-ink) !important;
+
+	--semantic-color-icon-primary: var(--tern-ink) !important;
+	--semantic-color-icon-secondary: var(--tern-ink-3) !important;
+	--semantic-color-icon-link: var(--tern-accent-ink) !important;
+	--semantic-color-icon-information: var(--tern-accent) !important;
+	--semantic-color-icon-positive: var(--tern-ok) !important;
+	--semantic-color-icon-warning: var(--tern-warn) !important;
+	--semantic-color-icon-negative: var(--tern-bad) !important;
+	--semantic-color-icon-on-primary-fill: #ffffff !important;
+	--semantic-color-icon-on-selected-fill: #ffffff !important;
+	--semantic-color-icon-checkbox-indicator: #ffffff !important;
+	--semantic-color-icon-radio-indicator: #ffffff !important;
+	--semantic-color-icon-on-inverse-fill: var(--tern-pane) !important;
+	--semantic-color-icon-on-secondary-fill: var(--tern-ink) !important;
+	--semantic-color-icon-on-secondary-fill-information: var(--tern-accent) !important;
+	--semantic-color-icon-on-secondary-fill-positive: var(--tern-ok) !important;
+	--semantic-color-icon-on-secondary-fill-warning: var(--tern-warn) !important;
+	--semantic-color-icon-on-secondary-fill-negative: var(--tern-bad) !important;
+
+	--semantic-color-border-primary: color-mix(in srgb, var(--tern-ink) 22%, transparent) !important;
+	--semantic-color-border-secondary: var(--tern-line-2) !important;
+	--semantic-color-border-edge: var(--tern-line-2) !important;
+	--semantic-color-border-information: color-mix(in srgb, var(--tern-accent) 55%, transparent) !important;
+	--semantic-color-border-positive: color-mix(in srgb, var(--tern-ok) 55%, transparent) !important;
+	--semantic-color-border-warning: color-mix(in srgb, var(--tern-warn) 55%, transparent) !important;
+	--semantic-color-border-negative: color-mix(in srgb, var(--tern-bad) 55%, transparent) !important;
+
+	--semantic-color-focus-ring: var(--tern-accent) !important;
+	--semantic-color-focus-halo: color-mix(in srgb, var(--tern-accent) 40%, transparent) !important;
+	--semantic-color-focus-ring-positive: var(--tern-ok) !important;
+	--semantic-color-focus-ring-warning: var(--tern-warn) !important;
+	--semantic-color-focus-ring-negative: var(--tern-bad) !important;
+	--semantic-color-focus-halo-negative: color-mix(in srgb, var(--tern-bad) 40%, transparent) !important;
+
+	--semantic-color-background-fill-inverse: var(--tern-ink) !important;
+	--semantic-color-background-fill-inverse-hover: color-mix(in srgb, var(--tern-ink) 90%, var(--tern-pane)) !important;
+	--semantic-color-background-fill-inverse-active: color-mix(
+		in srgb,
+		var(--tern-ink) 80%,
+		var(--tern-pane)
+	) !important;
+
+	--semantic-color-background-fill-primary: var(--tern-accent-fill) !important;
+	--semantic-color-background-fill-primary-hover: color-mix(
+		in oklab,
+		var(--tern-accent-fill),
+		var(--tern-shade) 12%
+	) !important;
+	--semantic-color-background-fill-primary-active: color-mix(
+		in oklab,
+		var(--tern-accent-fill),
+		var(--tern-shade) 20%
+	) !important;
+	--semantic-color-background-fill-primary-information: var(--tern-accent-fill) !important;
+	--semantic-color-background-fill-primary-information-hover: color-mix(
+		in oklab,
+		var(--tern-accent-fill),
+		var(--tern-shade) 12%
+	) !important;
+	--semantic-color-background-fill-primary-information-active: color-mix(
+		in oklab,
+		var(--tern-accent-fill),
+		var(--tern-shade) 20%
+	) !important;
+	--semantic-color-background-fill-primary-positive: var(--tern-ok-fill) !important;
+	--semantic-color-background-fill-primary-positive-hover: color-mix(
+		in oklab,
+		var(--tern-ok-fill),
+		var(--tern-shade) 12%
+	) !important;
+	--semantic-color-background-fill-primary-positive-active: color-mix(
+		in oklab,
+		var(--tern-ok-fill),
+		var(--tern-shade) 20%
+	) !important;
+	--semantic-color-background-fill-primary-warning: var(--tern-warn-fill) !important;
+	--semantic-color-background-fill-primary-warning-hover: color-mix(
+		in oklab,
+		var(--tern-warn-fill),
+		var(--tern-shade) 12%
+	) !important;
+	--semantic-color-background-fill-primary-warning-active: color-mix(
+		in oklab,
+		var(--tern-warn-fill),
+		var(--tern-shade) 20%
+	) !important;
+	--semantic-color-background-fill-primary-negative: var(--tern-bad-fill) !important;
+	--semantic-color-background-fill-primary-negative-hover: color-mix(
+		in oklab,
+		var(--tern-bad-fill),
+		var(--tern-shade) 12%
+	) !important;
+	--semantic-color-background-fill-primary-negative-active: color-mix(
+		in oklab,
+		var(--tern-bad-fill),
+		var(--tern-shade) 20%
+	) !important;
+
+	--semantic-color-background-fill-secondary: var(--tern-fill-2) !important;
+	--semantic-color-background-fill-secondary-hover: var(--tern-fill-3) !important;
+	--semantic-color-background-fill-secondary-active: var(--tern-fill-4) !important;
+	--semantic-color-background-fill-secondary-information: color-mix(
+		in srgb,
+		var(--tern-accent) 12%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-information-hover: color-mix(
+		in srgb,
+		var(--tern-accent) 20%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-information-active: color-mix(
+		in srgb,
+		var(--tern-accent) 26%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-positive: color-mix(in srgb, var(--tern-ok) 12%, transparent) !important;
+	--semantic-color-background-fill-secondary-positive-hover: color-mix(
+		in srgb,
+		var(--tern-ok) 20%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-positive-active: color-mix(
+		in srgb,
+		var(--tern-ok) 26%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-warning: color-mix(in srgb, var(--tern-warn) 12%, transparent) !important;
+	--semantic-color-background-fill-secondary-warning-hover: color-mix(
+		in srgb,
+		var(--tern-warn) 20%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-warning-active: color-mix(
+		in srgb,
+		var(--tern-warn) 26%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-negative: color-mix(in srgb, var(--tern-bad) 12%, transparent) !important;
+	--semantic-color-background-fill-secondary-negative-hover: color-mix(
+		in srgb,
+		var(--tern-bad) 20%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-secondary-negative-active: color-mix(
+		in srgb,
+		var(--tern-bad) 26%,
+		transparent
+	) !important;
+
+	--semantic-color-background-fill-ghost-hover: var(--tern-fill-2) !important;
+	--semantic-color-background-fill-ghost-active: var(--tern-fill-3) !important;
+	--semantic-color-background-fill-ghost-neutral-hover: var(--tern-fill-2) !important;
+	--semantic-color-background-fill-ghost-neutral-active: var(--tern-fill-3) !important;
+	--semantic-color-background-fill-ghost-information-hover: color-mix(
+		in srgb,
+		var(--tern-accent) 12%,
+		transparent
+	) !important;
+	--semantic-color-background-fill-ghost-information-active: color-mix(
+		in srgb,
+		var(--tern-accent) 20%,
+		transparent
+	) !important;
+
+	--semantic-color-background-fill-selected: var(--tern-accent-fill) !important;
+	--semantic-color-background-fill-selected-hover: color-mix(
+		in oklab,
+		var(--tern-accent-fill),
+		var(--tern-shade) 12%
+	) !important;
+	--semantic-color-background-fill-selected-active: color-mix(
+		in oklab,
+		var(--tern-accent-fill),
+		var(--tern-shade) 20%
+	) !important;
+	--semantic-color-background-switch-selected: var(--tern-accent-fill) !important;
+	--semantic-color-background-radio-selected: var(--tern-accent-fill) !important;
+	--semantic-color-background-slider-progress: var(--tern-accent) !important;
+
+	--semantic-color-text-code: var(--tern-ink) !important;
+	--semantic-color-text-code-comment: var(--tern-code-comment) !important;
+	--semantic-color-text-code-keyword: var(--tern-code-keyword) !important;
+	--semantic-color-text-code-function: var(--tern-code-function) !important;
+	--semantic-color-text-code-string: var(--tern-code-string) !important;
+	--semantic-color-text-code-number: var(--tern-code-number) !important;
+	--semantic-color-text-code-type: var(--tern-code-type) !important;
+	--semantic-color-text-code-variable: var(--tern-code-variable) !important;
+	--semantic-color-text-code-punctuation: var(--tern-code-punctuation) !important;
+
+	accent-color: var(--tern-accent);
+}
+
+html[data-tern-look="tern"] ::selection {
+	background: color-mix(in srgb, var(--tern-accent) 26%, transparent);
+}
+
+html[data-tern-look="tern"] :is(input, textarea, [contenteditable]) {
+	caret-color: var(--tern-accent);
+}
+
+/* A phone has no islands: the page is the pane. */
+@media (width < 48rem) {
+	html[data-tern-look] {
+		--tern-frame: var(--tern-pane);
+	}
+}
+
+/* ── The islands: panes on the frame ─────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look],
+html[data-tern-look] body,
+html[data-tern-look] [data-frame],
+html[data-tern-look] [data-frame] > header[data-title-bar]:not([data-top-bar="row"]) {
+	background: var(--tern-frame);
+}
+
+html[data-tern-look] [data-frame] > header[data-title-bar] {
+	border-block-end-color: transparent;
+}
+
+html[data-tern-look] [data-account] {
+	color: var(--tern-ink-3);
+}
+
+@media (width >= 48rem) {
+	/* A page of its own (Home, Settings, the Plugins page): one island under the bar. */
+	html[data-tern-look] [data-frame] > main:not(:has([data-coding-app])),
+	/* A coding screen without panes (a new session, a project's settings): one island beside the rail. */
+		html[data-tern-look] [data-coding-app]
+		> main:not(:has([data-pane-layout])),
+	html[data-tern-look] [data-pane-body] {
+		margin: 0 var(--tern-gap) var(--tern-gap) 0;
+		border: 1px solid var(--tern-line-2);
+		border-radius: var(--tern-r-panel);
+		background: var(--tern-pane);
+	}
+
+	html[data-tern-look] [data-frame] > main:not(:has([data-coding-app])) {
+		margin-inline-start: var(--tern-gap);
+	}
+
+	html[data-tern-look] [data-coding-app] > main:not(:has([data-pane-layout])) {
+		margin-block-start: var(--tern-gap);
+	}
+
+	html[data-tern-look] aside[data-coding-sidebar] {
+		border-inline-end-color: transparent;
+		background: var(--tern-frame);
+	}
+
+	/* Collapsed beside a pane, the rail draws the tabs' band across its top; here both are the frame. */
+	html[data-tern-look] [data-coding-app]:has([data-title-row]) > aside[data-coding-sidebar][data-collapsed] {
+		border-image: none;
+		background: var(--tern-frame);
+	}
+
+	html[data-tern-look] aside[data-coding-sidebar] [data-coding-rail-foot] {
+		border-block-start-color: transparent;
+	}
+
+	/* The rail's splitter and the panes' dividers are the gap itself; a line shows only under the pointer. */
+	html[data-tern-look] [role="separator"][class*="coding"]:not(:hover, :focus-visible),
+	html[data-tern-look] [role="separator"][class*="pane_splits"]:not(:hover, :focus-visible) {
+		background: transparent;
+	}
+}
+
+/* ── The rail: a hue per project ─────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] [data-coding-rail] {
+	/* A row's hue: its project's, else (a session in no project) the accent. */
+	--tern-row: var(--tern-accent);
+}
+
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue="1"]),
+html[data-tern-look] [data-tern-hue="1"] {
+	--tern-row: var(--tern-hue-1);
+}
+
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue="2"]),
+html[data-tern-look] [data-tern-hue="2"] {
+	--tern-row: var(--tern-hue-2);
+}
+
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue="3"]),
+html[data-tern-look] [data-tern-hue="3"] {
+	--tern-row: var(--tern-hue-3);
+}
+
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue="4"]),
+html[data-tern-look] [data-tern-hue="4"] {
+	--tern-row: var(--tern-hue-4);
+}
+
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue="5"]),
+html[data-tern-look] [data-tern-hue="5"] {
+	--tern-row: var(--tern-hue-5);
+}
+
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue="6"]),
+html[data-tern-look] [data-tern-hue="6"] {
+	--tern-row: var(--tern-hue-6);
+}
+
+html[data-tern-look] [data-coding-rail] [data-coding-new] svg {
+	color: var(--tern-accent);
+}
+
+html[data-tern-look] [data-coding-rail] [data-coding-item-of="place"]:not(:first-child) {
+	margin-block-start: 4px;
+}
+
+html[data-tern-look]
+	[data-coding-item]:has(> div:first-child [data-tern-hue])
+	> div:first-child
+	[data-coding-row-name] {
+	color: var(--tern-ink);
+	font-weight: 500;
+}
+
+/* The project the person is in: its blob in its full hue. */
+html[data-tern-look] [data-coding-item]:has([data-active]) > div:first-child svg[data-tern-hue] {
+	fill: var(--tern-row);
+}
+
+/* What a project holds hangs from its blob, on a line in its hue. */
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue]) > div:not(:first-child) {
+	--tern-guide: calc(
+		var(--rail-row-start) +
+		(var(--rail-depth, 1) - 1) *
+		var(--rail-step) +
+		var(--semantic-dimension-size-icon) /
+		2
+	);
+	position: relative;
+}
+
+html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue]) > div:not(:first-child)::before {
+	content: "";
+	position: absolute;
+	inset-block: 3px;
+	inset-inline-start: var(--tern-guide);
+	inline-size: 1px;
+	background: color-mix(in srgb, var(--tern-row) 35%, transparent);
+	pointer-events: none;
+}
+
+html[data-tern-look] [data-coding-rail] [data-coding-item] > div:first-child:has([data-active]) {
+	background: color-mix(in srgb, var(--tern-row) 14%, transparent);
+}
+
+html[data-tern-look] [data-coding-item-of="session"] {
+	position: relative;
+}
+
+/* The shown session's stretch of that line. */
+html[data-tern-look] [data-coding-item] [data-coding-item-of="session"]:has(> div:first-child [data-active])::before {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 6px;
+	inset-inline-start: calc(var(--tern-guide) - 1px);
+	inline-size: 3px;
+	block-size: calc(var(--semantic-dimension-size-medium) - 12px);
+	border-radius: 2px;
+	background: var(--tern-row);
+	pointer-events: none;
+}
+
+/* A phone's rows are taller. */
+@media (width < 48rem) {
+	html[data-tern-look]
+		[data-coding-item]
+		[data-coding-item-of="session"]:has(> div:first-child [data-active])::before {
+		block-size: calc(var(--semantic-dimension-size-large) - 12px);
+	}
+}
+
+/* ── Tabs: pills on the frame ────────────────────────────────────────────────────────────────────────────────────── */
+
+@media (width >= 48rem) {
+	html[data-tern-look] [data-pane-tabs] {
+		align-items: center;
+		min-block-size: 36px;
+		padding-block: 0;
+		background: transparent;
+	}
+
+	html[data-tern-look] [data-pane-tabs]::after {
+		content: none;
+	}
+
+	html[data-tern-look] [data-pane-tabs] [role="tablist"] {
+		align-items: center;
+		gap: 2px;
+	}
+
+	html[data-tern-look] [data-pane-tab] {
+		min-inline-size: 0;
+		block-size: 26px;
+		border-radius: var(--tern-r-control);
+		color: var(--tern-ink-3);
+		transition:
+			background-color 0.15s var(--tern-ease),
+			color 0.15s var(--tern-ease);
+	}
+
+	html[data-tern-look] [data-pane-tab]::before {
+		content: none;
+	}
+
+	html[data-tern-look] [data-pane-tab] > button {
+		padding-inline-start: 11px;
+		letter-spacing: -0.003em;
+	}
+
+	html[data-tern-look] [data-pane-tab] > button:last-child {
+		padding-inline-end: 11px;
+	}
+
+	html[data-tern-look] [data-pane-tab][data-active] {
+		background: var(--tern-selected);
+	}
+
+	html[data-tern-look] [data-pane-tab]:hover:not([data-active]) {
+		background: var(--tern-fill-2);
+		color: var(--tern-ink);
+		transition-duration: 0s;
+	}
+}
+
+/* A segmented control: a quiet track, one raised plate on the chosen item. */
+html[data-tern-look] [class*="segmented-control-module_root"] {
+	gap: 2px;
+	border-radius: var(--tern-r-control);
+}
+
+html[data-tern-look] [class*="segmented-control-module_item"] {
+	background: transparent;
+	color: var(--tern-ink-3);
+}
+
+html[data-tern-look] [class*="segmented-control-module_item"]:hover {
+	color: var(--tern-ink);
+}
+
+html[data-tern-look] [class*="segmented-control-module_item"][data-pressed] {
+	background: var(--tern-selected);
+	color: var(--tern-ink);
+}
+
+/* ── The composer ────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] [class*="composer-module_inputGroup"] {
+	--composer-radius: var(--tern-r-panel);
+	border-color: var(--tern-line-2);
+	background: color-mix(in srgb, var(--tern-float) 88%, transparent);
+	-webkit-backdrop-filter: var(--tern-glass-filter);
+	backdrop-filter: var(--tern-glass-filter);
+	box-shadow: var(--tern-pop-shadow);
+	transition:
+		border-color 0.3s var(--tern-ease),
+		box-shadow 0.3s var(--tern-ease);
+}
+
+html[data-tern-look] [class*="composer-module_inputGroup"]:hover:not([data-disabled]) {
+	background: color-mix(in srgb, var(--tern-float) 88%, transparent);
+}
+
+html[data-tern-look] [class*="composer-module_inputGroup"]:focus-within {
+	border-color: var(--tern-line-3);
+}
+
+/* ── What a conversation holds ───────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] [class*="message-module_bubble"],
+html[data-tern-look] [class*="code-snippet-module_root"] {
+	border-radius: var(--tern-r-card);
+	background: var(--tern-card);
+	box-shadow: inset 0 0 0 1px var(--tern-line-1);
+}
+
+html[data-tern-look] [class*="code-snippet-module_actions"] {
+	background: transparent;
+}
+
+html[data-tern-look] [class*="inline-code-module_root"] {
+	padding-inline: 0.35em;
+	border-radius: 5px;
+	background: var(--tern-fill-2);
+	font-size: 0.92em;
+}
+
+html[data-tern-look] :is(table, time, [data-account]) {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ── Glass: everything that floats ───────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look]
+:is(
+	[class*="menu-module_popup"]:not([class*="navigation-menu"]),
+	[class*="popover-module_popup"],
+	[class*="dropdown-module_popup"],
+	[class*="searchable-dropdown-module_popup"],
+	[class*="suggestions-module_popup"],
+	[class*="tooltip-module_popup"],
+	[class*="modal-module_popup"],
+	[class*="search-dialog-module_popup"]
+) {
+	border-color: var(--tern-line-2);
+	border-radius: var(--tern-r-card);
+	background: var(--tern-glass);
+	-webkit-backdrop-filter: var(--tern-glass-filter);
+	backdrop-filter: var(--tern-glass-filter);
+	box-shadow: var(--tern-pop-shadow);
+}
+
+html[data-tern-look] :is([class*="modal-module_popup"], [class*="search-dialog-module_popup"]) {
+	border-radius: var(--tern-r-panel);
+	box-shadow: var(--tern-modal-shadow);
+}
+
+html[data-tern-look] [class*="tooltip-module_popup"] {
+	border-radius: var(--tern-r-control);
+	font-size: 0.75rem;
+}
+
+html[data-tern-look]
+	:is([class*="modal-module_backdrop"], [class*="search-dialog-module_backdrop"], [class*="drawer-module_backdrop"]) {
+	-webkit-backdrop-filter: blur(3px);
+	backdrop-filter: blur(3px);
+}
+
+html[data-tern-look] :is([class*="menu-module_popup"], [class*="dropdown-module_popup"]) {
+	padding: 5px;
+}
+
+html[data-tern-look]
+	:is([class*="menu-module_item"], [class*="dropdown-list-module_item"], [class*="suggestions-module_item"]) {
+	border-radius: var(--tern-r-row);
+}
+
+html[data-tern-look]
+	:is(
+		[class*="menu-module_item"],
+		[class*="dropdown-list-module_item"],
+		[class*="suggestions-module_item"],
+		[class*="search-dialog-module_result"]
+	)[data-highlighted] {
+	background: var(--tern-fill-3);
+}
+
+html[data-tern-look] [class*="search-dialog-module_result"] {
+	border-radius: var(--tern-r-control);
+}
+
+@media (width >= 48rem) {
+	/* Tern's palette: 640px, 36px rows. */
+	html[data-tern-look] [class*="search-dialog-module_popup"] {
+		inset-block-start: 13vh;
+		max-inline-size: 40rem;
+	}
+
+	html[data-tern-look] [class*="search-dialog-module_result_"] {
+		padding: 0.5rem 0.625rem;
+	}
+}
+
+html[data-tern-look] [class*="keyboard-shortcut-module_key"] {
+	min-inline-size: 18px;
+	padding: 0 5px;
+	border: 0;
+	border-radius: 5px;
+	background: var(--tern-fill-2);
+	color: var(--tern-ink-3);
+	font: 400 0.75rem / 18px var(--semantic-font-family-ui);
+	text-align: center;
+}
+
+/* ── Motion: a fill lands at once and leaves slowly; a press sinks ───────────────────────────────────────────────── */
+
+html[data-tern-look]
+:is(
+	[class*="button-module_root"],
+	[class*="side-navigation-module_link"],
+	[class*="menu-module_item"],
+	[class*="segmented-control-module_item"]
+) {
+	transition:
+		background-color 0.15s var(--tern-ease),
+		color 0.15s var(--tern-ease),
+		transform 0.3s var(--tern-out);
+}
+
+html[data-tern-look]
+	:is(
+		[class*="button-module_root"],
+		[class*="side-navigation-module_link"],
+		[class*="menu-module_item"],
+		[class*="segmented-control-module_item"]
+	):hover {
+	transition-duration: 0s, 0s, 0.3s;
+}
+
+html[data-tern-look] [class*="button-module_root"]:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+	transform: scale(0.97);
+	transition-duration: 0s, 0s, 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-tern-look] :is([class*="button-module_root"], [class*="menu-module_item"]) {
+		transition: none;
+		transform: none !important;
+	}
+}
+
+/* More contrast, or no transparency: solid floats, as Tern's. */
+/* biome-ignore lint/correctness/noUnknownMediaFeatureName: Media Queries 5; a browser without it skips the query. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+	html[data-tern-look] {
+		--tern-glass: var(--tern-float);
+		--tern-glass-filter: none;
+	}
+}
+
+@media (prefers-contrast: more) {
+	html[data-tern-look] {
+		--tern-line-1: color-mix(in srgb, var(--tern-ink) 30%, transparent);
+		--tern-line-2: color-mix(in srgb, var(--tern-ink) 40%, transparent);
+	}
+}
+
+/* ── Scrollbars ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] * {
+	scrollbar-color: var(--tern-fill-4) transparent;
+}
+
+/* A font changed: see `remeasureTerminals` (font-wear.ts). */
+html[data-own-font-turn] [class*="terminal_content"] {
+	inline-size: calc(100% - 1px);
+}

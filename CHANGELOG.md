@@ -1,0 +1,20 @@
+## [0.1.0]
+
+First version.
+
+### Added
+
+- Tern's look over Pi Roam: its fonts, rounded panes, pill tabs and glass popups. Tern look in Preferences: Full,
+  Without colors or Off.
+- Tern's 102 built-in themes, 54 dark and 48 light: Tern themes in your settings, and Change Tern theme… in the command
+  menu.
+- The coding app's rail in color: each project is a small blob with two eyes, in its own hue and shape, with its sessions
+  on a line in that hue. It sways and blinks while one of its listed sessions works.
+- An agent's output tells its kinds apart: the person's message, what the agent says on the way, what it does, what it
+  thinks and its answer each have their own face, size and color.
+- The Mac's wallpaper shows through the frame and the panes, blurred. Tern transparency in Preferences: Like Tern, More
+  or None.
+- Tern's motion for popups, dialogs and the name of a session at work. It follows the device's Reduce Motion, unless Tern
+  motion in Preferences is Always.
+- Fonts in your settings: the interface's font, and the code's and the terminal's, among those installed on the Pi's
+  machine.

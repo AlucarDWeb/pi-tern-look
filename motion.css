@@ -1,0 +1,121 @@
+/* Tern's motion for what opens, closes and works (its kit's motion.css, palette.css and tabs), with its durations: a popup
+ * grows from 97% while its content comes up from 40%, a dialog also rises, both leave fast and into a blur, and the name
+ * of a session at work shimmers. Every rule here gives way to Reduce Motion, unless the person chose to move always
+ * (motion.ts). */
+
+html[data-tern-look] {
+	--semantic-number-scale-popup: 0.97;
+	--semantic-transition-fade-duration: 180ms;
+	--semantic-transition-fade-timing-function: var(--tern-ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html[data-tern-look]
+		:is(
+			[class*="menu-module_popup"]:not([class*="navigation-menu"]),
+			[class*="popover-module_popup"],
+			[class*="dropdown-module_popup"],
+			[class*="tooltip-module_popup"],
+			[class*="modal-module_popup"]
+		):not([data-ending-style], [data-instant])
+		> * {
+		animation: tern-face-in 0.1s var(--tern-out) backwards;
+	}
+
+	html[data-tern-look] [class*="search-dialog-module_popup"] {
+		--semantic-transition-movement-popup: 280ms var(--tern-out);
+	}
+
+	html[data-tern-look] [class*="modal-module_popup"] {
+		--semantic-transition-movement-popup: 340ms var(--tern-out);
+	}
+
+	html[data-tern-look] [class*="modal-module_popup"][data-starting-style] {
+		transform: translateY(10px) scale(0.97);
+	}
+
+	html[data-tern-look]
+		:is(
+			[class*="menu-module_popup"]:not([class*="navigation-menu"]),
+			[class*="popover-module_popup"],
+			[class*="dropdown-module_popup"],
+			[class*="tooltip-module_popup"],
+			[class*="modal-module_popup"],
+			[class*="search-dialog-module_popup"]
+		)[data-ending-style]:not([data-instant]) {
+		filter: blur(2px);
+		transform: none;
+		transition:
+			opacity 120ms var(--tern-ease),
+			filter 120ms var(--tern-ease);
+	}
+
+	/* A session at work: light runs over its name, in the rail and on its tab. */
+	html[data-tern-look] [data-coding-item-of="session"]:has([data-session-mark="working"])
+		> div:first-child
+		[data-coding-row-name] {
+		--tern-dim: light-dark(color-mix(in srgb, var(--tern-ink) 60%, transparent), var(--tern-ink-3));
+		background: linear-gradient(
+			90deg,
+			var(--tern-dim) 0%,
+			var(--tern-dim) 35%,
+			var(--tern-ink) 50%,
+			var(--tern-dim) 65%,
+			var(--tern-dim) 100%
+		);
+		background-position: 130% 0;
+		background-size: 200% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: tern-shimmer 2.4s linear infinite;
+	}
+
+	/* And its project's blob is awake: it sways, and blinks now and then. */
+	html[data-tern-look] [data-coding-item]:has([data-session-mark="working"]) > div:first-child svg[data-tern-hue] {
+		animation: tern-sway 2.4s ease-in-out infinite;
+	}
+
+	html[data-tern-look] [data-coding-item]:has([data-session-mark="working"]) > div:first-child [data-tern-eyes] {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: tern-blink 3.6s linear infinite;
+	}
+}
+
+@keyframes tern-face-in {
+	from {
+		opacity: 0.4;
+	}
+}
+
+@keyframes tern-shimmer {
+	0% {
+		background-position: 130% 0;
+	}
+	50%,
+	100% {
+		background-position: -30% 0;
+	}
+}
+
+@keyframes tern-sway {
+	0%,
+	100% {
+		transform: rotate(-7deg);
+	}
+	50% {
+		transform: translateY(-1px) rotate(7deg);
+	}
+}
+
+@keyframes tern-blink {
+	0%,
+	90%,
+	100% {
+		transform: none;
+	}
+	95% {
+		transform: scaleY(0.1);
+	}
+}

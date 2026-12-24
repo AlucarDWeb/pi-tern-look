@@ -1,0 +1,108 @@
+/* The fonts' section: a line per font, its name in the page's font and a sample in its own. */
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding-inline-start: var(--semantic-dimension-space-padding-small);
+}
+
+.hint {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.search {
+	flex: 1;
+	min-inline-size: 10rem;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+}
+
+.title {
+	margin: 0;
+	padding-inline: var(--semantic-dimension-space-padding-medium);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-label);
+}
+
+.font {
+	display: grid;
+	grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) var(--semantic-dimension-size-icon);
+	align-items: center;
+	gap: 0 var(--semantic-dimension-space-gap-medium);
+	inline-size: 100%;
+	min-block-size: 38px;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-medium);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+	cursor: pointer;
+}
+
+@media (hover: hover) {
+	.font:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.font[aria-pressed="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+	color: var(--semantic-color-text-primary);
+}
+
+.font:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+}
+
+.name,
+.sample {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sample {
+	color: var(--semantic-color-text-primary);
+	font-size: 0.9375rem;
+	font-variant-ligatures: none;
+	line-height: 1.4;
+}
+
+.mark {
+	display: grid;
+	color: var(--semantic-color-icon-link);
+}
+
+.mark > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+/* A phone: the sample under the name. */
+@media (width < 48rem) {
+	.font {
+		grid-template-columns: minmax(0, 1fr) var(--semantic-dimension-size-icon);
+		min-block-size: 56px;
+	}
+
+	.sample {
+		grid-row: 2;
+	}
+}

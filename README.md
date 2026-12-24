@@ -1,0 +1,91 @@
+# Tern look
+
+A plugin for [Pi Roam](https://github.com/earendil-works/pi) that dresses it as [Tern](https://stencil.so): Geist for the
+interface and Ioskeley Mono Term for code, Tern's 102 built-in themes, rounded panes, pill tabs, glass popups, the
+desktop showing through the window, and Tern's motion.
+
+![Pi Roam in Tern look, dark](docs/dark.png)
+
+![Pi Roam in Tern look, light](docs/light.png)
+
+Unofficial: not made or endorsed by Stencil, who make Tern, or by Earendil, who make Pi Roam.
+
+## Install
+
+It needs Pi Roam 1.10 or newer. On the **Plugins** page choose **Add plugin** and give it this source, or run the same in
+a terminal:
+
+```sh
+pi-roam plugin install git:github.com/AlucarDWeb/pi-tern-look
+```
+
+`git:github.com/AlucarDWeb/pi-tern-look@v0.1.0` stays on that version. Reload the page if the look isn't there. To update
+or remove it:
+
+```sh
+pi-roam plugin update git:github.com/AlucarDWeb/pi-tern-look
+pi-roam plugin remove git:github.com/AlucarDWeb/pi-tern-look
+```
+
+## The settings
+
+Your settings → Preferences → Appearance → **Tern look**:
+
+- **Full**: everything, its colors over any theme plugin's.
+- **Without colors**: fonts, shapes, glass and motion, over the palette in force: Pi's own, or a theme plugin's.
+- **Off**: Pi Roam as it ships.
+
+**Tern transparency**, beside it, lets the desktop show through: **Like Tern** (its default opacity, 60%), **More** (35%)
+or **None**. **Tern motion** follows the device, its Reduce Motion
+included, until you choose **Always**: then the page moves whatever the system says, as Tern does.
+
+Your settings → **Tern themes**: Tern's 54 dark and 48 light themes. The page wears one of each, Abyss and Classic until
+you pick; Preferences → Theme says which shows. **Change Tern theme…** in the command menu lists those of the scheme on
+screen. Picking a theme turns **Tern look** to Full.
+
+Your settings → **Fonts**: the fonts installed on the Pi's machine, Nerd Fonts first, one for the interface and the answers
+and one for code and the terminal (monospaced ones only). They apply while **Tern look** is on.
+
+## How it works
+
+`tern.css` is the look; `data-tern-look` on `<html>` turns it on. Most of it sets Elanor's `--semantic-*` tokens again.
+The rest hooks on `data-*` attributes and on Elanor's module class names (`popover-module_popup`), which an update of
+Pi Roam may rename: a part that goes back to Pi's own look after an update is one of those selectors.
+
+The values are Tern's: its kit's `theme.css`, and in `themes.ts` the colors a running Tern resolves for each theme, its
+legibility corrections included. A theme's colors go on `<html>` as `--tern-*`, dark and light in one `light-dark()`.
+
+Pi Roam's window is opaque and no plugin can change that, so the page draws the desktop itself (`glass.css`): the server
+reads the main screen's wallpaper, blurs it once (`wallpaper.ts`, macOS only) and hands it to the owner's pages, which
+place it as the window lies on the screen. So other windows behind Pi Roam don't show, a wallpaper that is a video shows
+nothing, and a page open on another computer shows this Mac's. It is looked at again when the window comes to the front.
+
+With motion on Always, `motion.ts` answers "no preference" to every `prefers-reduced-motion` in the page's style sheets
+and to `matchMedia`, Pi Roam's own included.
+
+A terminal takes its background and text from the theme; its 16 ANSI colors are Pi Roam's own, worked out from those.
+
+In the coding app's rail each project is a small blob with two eyes, in the manner of Grok Bot's agents; the shapes
+(`blobs.ts`) are this plugin's own. It sways and blinks while a session listed below it works. Each wears one of the
+theme's six hues: the one the fewest others have when this browser first shows it, kept in the browser's storage, so
+another device may give it another.
+
+A conversation's looks are in `output.css`: by `data-transcript-answer` (`note` on the way, `final`), the activity and
+step rows, and the thinking. Their colors are the ones Tern gives an agent's chat (`--omp-mdHeading`, …).
+
+The person's font goes before Tern's own (`--own-font-ui`, `--own-font-code` in `tern.css`). The server reads the files in
+the user's and the machine's font folders for their names (`font-file.ts`); a device without the chosen font gets its
+files from there, to people signed in and by an id of that list only (`fonts-server.ts`).
+
+## Develop
+
+```sh
+npm install --ignore-scripts
+npm run format
+npm run check
+npm test
+```
+
+## License
+
+MIT (`LICENSE`). Tern's values and themes are Stencil's, also MIT; they and the fonts are in `THIRD-PARTY-NOTICES.md`.

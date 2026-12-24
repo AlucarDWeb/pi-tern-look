@@ -1,0 +1,219 @@
+/* An agent's output in a conversation, each kind in a look of its own, so the eye tells them apart before it reads:
+ *
+ * - what the person said: a bubble in the accent's tint;
+ * - what the agent says on the way (`data-transcript-answer="note"`): smaller and quieter, beside a rule;
+ * - what it does (an activity's line, a step): monospaced, the command, the file and the failure in their own colours;
+ * - what it thinks: italic, in the theme's colour for thinking;
+ * - its answer (`"final"`): the largest, in full ink, with Markdown's parts in the theme's colours for them.
+ *
+ * The colours are Tern's for an agent's chat (`--tern-md-heading` and on: themes.ts). Without the look's colours they are
+ * the page's own state and code colours. */
+
+html[data-tern-look] {
+	--tern-md-heading: var(--semantic-color-text-code-function);
+	--tern-md-code: var(--semantic-color-text-code-variable);
+	--tern-md-bullet: var(--semantic-color-icon-link);
+	--tern-md-quote: var(--semantic-color-text-secondary);
+	--tern-md-quote-border: var(--semantic-color-border-primary);
+	--tern-md-link: var(--semantic-color-text-link);
+	--tern-thinking: var(--semantic-color-text-secondary);
+	--tern-tool-title: var(--semantic-color-text-primary);
+	--tern-tool-output: var(--semantic-color-text-secondary);
+	--tern-command: var(--semantic-color-text-code-keyword);
+	--tern-path: var(--semantic-color-text-code-variable);
+	--tern-strong: color-mix(in oklab, var(--tern-ink), light-dark(black, white) 45%);
+}
+
+/* ── The person's message ────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] [data-transcript-user="own"] [class*="message-module_bubble"] {
+	background: color-mix(in srgb, var(--tern-accent) 11%, var(--tern-pane));
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tern-accent) 26%, transparent);
+	color: var(--tern-strong);
+}
+
+/* ── The answer ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+@media (width >= 48rem) {
+	html[data-tern-look] :where([data-transcript-answer]) {
+		--semantic-typography-prose-primary-font-size: 0.9375rem;
+		--semantic-typography-prose-primary-line-height: 1.65;
+	}
+
+	/* Reading lines of some 75 characters; code and tables keep the column's width. */
+	html[data-tern-look] [data-transcript-markdown] :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+		max-inline-size: 40rem;
+	}
+}
+
+html[data-tern-look] [data-transcript-markdown] [class*="heading-module_heading"] {
+	color: var(--tern-md-heading);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+@media (width >= 48rem) {
+	html[data-tern-look] [data-transcript-markdown] {
+		--semantic-typography-heading-app-4-font-size: 1.25rem;
+		--semantic-typography-heading-app-5-font-size: 1.125rem;
+		--semantic-typography-heading-app-6-font-size: 0.9375rem;
+	}
+}
+
+html[data-tern-look] [data-transcript-markdown] strong {
+	color: var(--tern-strong);
+	font-weight: 650;
+}
+
+html[data-tern-look] [data-transcript-markdown] [class*="heading-module_heading"] strong {
+	color: inherit;
+}
+
+html[data-tern-look] [data-transcript-markdown] :not(pre) > code {
+	background: color-mix(in srgb, var(--tern-md-code) 12%, transparent);
+	color: var(--tern-md-code);
+}
+
+html[data-tern-look] [data-transcript-markdown] a:not([data-chip-kind]) {
+	color: var(--tern-md-link);
+	text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+	text-underline-offset: 0.2em;
+}
+
+html[data-tern-look] [data-transcript-markdown] li::marker {
+	color: var(--tern-md-bullet);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+html[data-tern-look] [data-transcript-markdown] [data-chip-kind="mention"] {
+	color: var(--tern-path);
+}
+
+html[data-tern-look] [data-transcript-markdown] [data-chip-kind="mention"] [class*="chip-module_icon"] {
+	color: var(--tern-path);
+}
+
+html[data-tern-look] [data-transcript-markdown] blockquote {
+	padding: 0.5rem 1rem;
+	border-radius: 0 var(--tern-r-control) var(--tern-r-control) 0;
+	background: color-mix(in srgb, var(--tern-md-quote-border) 9%, transparent);
+	box-shadow: inset 3px 0 0 var(--tern-md-quote-border);
+	--semantic-color-text-primary: color-mix(in oklab, var(--tern-md-quote) 60%, var(--tern-ink));
+}
+
+/* The bar says it is a quote; Elanor's mark would lie over it. */
+html[data-tern-look] [data-transcript-markdown] blockquote::before {
+	content: none;
+}
+
+html[data-tern-look] [data-transcript-markdown] th {
+	color: var(--tern-md-heading);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+/* ── What the agent says on the way ──────────────────────────────────────────────────────────────────────────────── */
+
+/* Pi calls an answer being written a note until its turn ends. So only one with more after it looks like one, and the
+ * answer is written at the size it stays. */
+
+html[data-tern-look] :where([data-row-key]:has(+ [data-row-key])) [data-transcript-answer="note"] {
+	padding-inline-start: 0.875rem;
+	box-shadow: inset 2px 0 0 color-mix(in srgb, var(--tern-accent) 45%, transparent);
+	--semantic-color-text-primary: color-mix(in oklab, var(--tern-ink) 82%, var(--tern-pane));
+}
+
+@media (width >= 48rem) {
+	html[data-tern-look] :where([data-row-key]:has(+ [data-row-key])) [data-transcript-answer="note"] {
+		--semantic-typography-prose-primary-font-size: 0.84375rem;
+	}
+}
+
+/* ── What it does ────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] :is([data-transcript-activity], [data-transcript-step-row]) {
+	/* The mark at the line's start: work, or work with a failure in it. */
+	--tern-mark: var(--tern-command);
+	color: var(--tern-tool-output);
+	font-family: var(--semantic-font-family-code);
+	font-size: 0.78125rem;
+}
+
+html[data-tern-look] :is([data-transcript-activity], [data-transcript-step-row]):has([data-semantic="negative"]) {
+	--tern-mark: var(--semantic-color-text-negative);
+}
+
+/* A step's words come with its tool's icon; a finished run's have none, and get the mark. */
+html[data-tern-look] [data-transcript-activity] [class*="ticker-module_item"]:not(:has(> svg))::before {
+	content: "";
+	display: inline-block;
+	flex: none;
+	inline-size: 6px;
+	block-size: 6px;
+	margin-inline: 1px 10px;
+	border-radius: 50%;
+	background: var(--tern-mark);
+	vertical-align: 0.12em;
+}
+
+html[data-tern-look] :is([data-transcript-activity], [data-transcript-step-row]) [class*="ticker-module_item"] > svg {
+	color: var(--tern-mark);
+}
+
+/* Thinking shown as a row of its own. */
+html[data-tern-look] [data-transcript-thought-row] {
+	color: var(--tern-thinking);
+	font-style: italic;
+}
+
+html[data-tern-look] :is([class*="ticker-module_item"], [class*="timeline_title"]) > [class*="rows_verb"] {
+	color: var(--tern-tool-title);
+	font-weight: 600;
+}
+
+html[data-tern-look] :is([class*="ticker-module_item"], [class*="timeline_title"]) > code[data-variant] {
+	background: none;
+	color: var(--tern-command);
+}
+
+html[data-tern-look] :is([class*="ticker-module_item"], [class*="timeline_title"]) > bdi {
+	color: var(--tern-path);
+}
+
+html[data-tern-look] [class*="ticker-module_item"][data-semantic="negative"] > :is(code, bdi, [class*="rows_verb"]) {
+	color: var(--semantic-color-text-negative);
+}
+
+/* ── Its steps, opened ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] [data-transcript-steps] :is([class*="timeline_title"], [class*="timeline_description"]) {
+	font-family: var(--semantic-font-family-code);
+	font-size: 0.78125rem;
+}
+
+html[data-tern-look] [data-transcript-steps] [class*="timeline_description"] {
+	color: var(--tern-tool-output);
+}
+
+html[data-tern-look] [data-transcript-steps] [class*="timeline_icon"] {
+	color: var(--tern-command);
+}
+
+html[data-tern-look]
+	[data-transcript-steps]
+	[class*="timeline_item"]:has([data-step-failure])
+	[class*="timeline_icon"] {
+	color: var(--semantic-color-text-negative);
+}
+
+/* ── What it thinks ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] :is([class*="rows_thinking"], [class*="steps_view_thought"]) {
+	max-inline-size: 40rem;
+	padding-inline-start: 0.875rem;
+	box-shadow: inset 2px 0 0 color-mix(in srgb, var(--tern-thinking) 40%, transparent);
+	color: var(--tern-thinking);
+	font-style: italic;
+	line-height: 1.6;
+}
