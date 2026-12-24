@@ -3,17 +3,18 @@
 
 import { useAction, useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useLayoutEffect, useMemo } from "react";
+import type { Reach } from "./contrast.ts";
 import { Desk } from "./desk.ts";
 
 const PLACE = ["--tern-desk-x", "--tern-desk-y", "--tern-desk-w", "--tern-desk-h"] as const;
 
 const PICTURE = ["picture", "light", "dark"] as const;
 
-/**
- * What glass.css draws the desktop from while `on`, as `--tern-*` values: its picture, and how light and how dark it goes.
- * `undefined` until they are known, `null` where there is no picture.
- */
-export function useBackdrop(on: boolean): Readonly<Record<string, string>> | null | undefined {
+/** The desktop's picture as a CSS value, and how light and how dark it goes. */
+export type Backdrop = Reach & { readonly picture: string };
+
+/** The desktop while `on`: `undefined` until it is known, `null` where there is no picture. */
+export function useBackdrop(on: boolean): Backdrop | null | undefined {
 	const hold = useHeld(Desk, on ? {} : undefined, PICTURE);
 	const held = hold.kind === "ready" ? hold.held : undefined;
 	const { overlap } = useAction(held);
@@ -26,9 +27,8 @@ export function useBackdrop(on: boolean): Readonly<Record<string, string>> | nul
 	}, [held, overlap]);
 	const { picture, light, dark } = held?.data ?? {};
 	const drawn = useMemo(() => {
-		if (picture === undefined) return undefined;
-		if (picture === "") return null;
-		return { "--tern-backdrop": `url("${picture}")`, "--tern-desk-light": `${light}`, "--tern-desk-dark": `${dark}` };
+		if (picture === undefined || light === undefined || dark === undefined) return undefined;
+		return picture === "" ? null : { picture: `url("${picture}")`, light, dark };
 	}, [picture, light, dark]);
 	return !on || hold.kind === "unavailable" ? null : drawn;
 }

@@ -2,6 +2,7 @@
 // and how dark that PNG goes.
 
 import { crc32, deflateSync, inflateSync } from "node:zlib";
+import { greysAt, luminance, type Reach } from "./contrast.ts";
 
 /** A picture: three bytes a pixel (red, green, blue), rows from the top, no padding. */
 export type Pixels = { readonly width: number; readonly height: number; readonly data: Uint8Array };
@@ -89,12 +90,6 @@ export function png({ width, height, data }: Pixels): Uint8Array {
 	]);
 }
 
-/**
- * How far a picture goes each way, from 0 to 1: the grey as light as its lightest pixel, and how far from white the grey
- * as dark as its darkest is. Never 0: glass.css divides by them.
- */
-export type Reach = { readonly light: number; readonly dark: number };
-
 /** The reach of a picture `png` wrote. */
 export function reach(file: Uint8Array): Reach {
 	const bytes = Buffer.from(file.buffer, file.byteOffset, file.byteLength);
@@ -112,23 +107,7 @@ export function reach(file: Uint8Array): Reach {
 			darkest = Math.min(darkest, light);
 		}
 	}
-	const share = (value: number) => Math.max(0.01, Math.round(value * 100) / 100);
-	return { light: share(greyOf(lightest)), dark: share(1 - greyOf(darkest)) };
-}
-
-/** Each byte of a colour as light: sRGB undone. */
-const LINEAR = Float64Array.from({ length: 256 }, (_value, byte) =>
-	byte / 255 <= 0.04045 ? byte / 255 / 12.92 : ((byte / 255 + 0.055) / 1.055) ** 2.4,
-);
-
-/** WCAG's relative luminance of a colour, its channels as bytes. */
-export function luminance(red: number, green: number, blue: number): number {
-	return 0.2126 * (LINEAR[red] ?? 0) + 0.7152 * (LINEAR[green] ?? 0) + 0.0722 * (LINEAR[blue] ?? 0);
-}
-
-/** The grey of that luminance, from 0 to 1. */
-function greyOf(light: number): number {
-	return light <= 0.0031308 ? light * 12.92 : 1.055 * light ** (1 / 2.4) - 0.055;
+	return { light: greysAt(lightest).over, dark: greysAt(darkest).under };
 }
 
 function chunk(type: string, body: Buffer): Buffer {

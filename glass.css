@@ -2,38 +2,26 @@
  *
  * Tern's window lets the desktop through; Pi Roam's is opaque, so the page draws the desktop's picture itself
  * (backdrop.ts, wallpaper.ts), placed as the window lies on the screen. `data-tern-glass` is on `<html>` only while there
- * is a picture. The opacities are what Tern gives its page and panes at an Opacity of 60 (its default: "Like Tern") and
- * 35 ("More"): in the light 5% + 95% of it and 50% + 50% of it, in the dark 100% - 155% of what it lacks, and itself.
- *
- * That alone leaves the frame a mid tone, on which no text reads, over a light desktop in the dark and a dark one in the
- * light: a veil over the picture (`--tern-veil`) takes it nearer the page. */
+ * is a picture. How much of its own colour the frame and the panes keep over it, the shares below, is glass.ts's to say:
+ * Tern's opacities, and more over a desktop on which the frame's text would not read. */
 
 @media (width >= 48rem) {
 	html[data-tern-look][data-tern-glass] {
-		--tern-ink-on-frame: color-mix(in srgb, var(--tern-ink) 65%, var(--tern-ink-3));
+		--tern-ink-on-frame: light-dark(
+			color-mix(in srgb, var(--tern-ink) var(--tern-quiet-share-light, 65%), var(--tern-ink-3)),
+			color-mix(in srgb, var(--tern-ink) var(--tern-quiet-share-dark, 65%), var(--tern-ink-3))
+		);
 		--tern-page-through: light-dark(
-			color-mix(in srgb, var(--tern-frame) 62%, transparent),
-			color-mix(in srgb, var(--tern-frame) 38%, transparent)
+			color-mix(in srgb, var(--tern-frame) var(--tern-page-share-light, 62%), transparent),
+			color-mix(in srgb, var(--tern-frame) var(--tern-page-share-dark, 38%), transparent)
 		);
-		/* The picture's lightest (in the light, its darkest) comes to this far from black (from white) under a veil of as
-		 * much black (white) as that takes, none where it is nearer. Text on the frame then reads 4.5:1 in every theme,
-		 * and 3:1 in "More". */
-		--tern-desk-reach: 0.36;
-		--tern-veil-light: max(0, 1 - var(--tern-desk-reach) / var(--tern-desk-dark, 1));
-		--tern-veil-dark: max(0, 1 - var(--tern-desk-reach) / var(--tern-desk-light, 1));
-		--tern-veil: light-dark(rgb(255 255 255 / var(--tern-veil-light)), rgb(0 0 0 / var(--tern-veil-dark)));
-		/* The panes lie over that veil too: they let more through under a thicker one, to look much as without it. */
 		--tern-pane-through: light-dark(
-			color-mix(in srgb, var(--tern-pane) calc(80% - 35% * var(--tern-veil-light)), transparent),
-			color-mix(in srgb, var(--tern-pane) calc(60% - 35% * var(--tern-veil-dark)), transparent)
+			color-mix(in srgb, var(--tern-pane) var(--tern-pane-share-light, 80%), transparent),
+			color-mix(in srgb, var(--tern-pane) var(--tern-pane-share-dark, 60%), transparent)
 		);
-	}
-
-	html[data-tern-look][data-tern-glass="clear"] {
-		--tern-page-through: light-dark(color-mix(in srgb, var(--tern-frame) 38%, transparent), transparent);
-		--tern-pane-through: light-dark(
-			color-mix(in srgb, var(--tern-pane) 67%, transparent),
-			color-mix(in srgb, var(--tern-pane) 35%, transparent)
+		--tern-under-tint: light-dark(
+			color-mix(in srgb, var(--tern-frame) var(--tern-under-share-light, 0%), transparent),
+			color-mix(in srgb, var(--tern-frame) var(--tern-under-share-dark, 0%), transparent)
 		);
 	}
 
@@ -48,7 +36,6 @@
 		z-index: -1;
 		inset: 0;
 		background:
-			linear-gradient(var(--tern-veil), var(--tern-veil)),
 			var(--tern-backdrop) var(--tern-desk-x, 0) var(--tern-desk-y, 0) / var(--tern-desk-w, 100vw)
 			var(--tern-desk-h, 100vh) no-repeat;
 		transition:
@@ -84,17 +71,31 @@
 		--semantic-color-background-canvas: var(--tern-pane) !important;
 	}
 
-	/* On a tint of its own, quiet text is the ink. */
-	html[data-tern-look][data-tern-glass]
-	:is([data-coding-rail] [data-coding-item] > div:first-child:has([data-active]), [data-pane-tab][data-active]) {
+	/* A tint takes the frame nearer the ink: quiet text on one is the ink, and the row and the tab on screen, whose tint
+	 * stays, have more of the frame under theirs. */
+	html[data-tern-look][data-tern-glass] :is(
+			aside[data-coding-sidebar],
+			[data-frame] > header[data-title-bar],
+			[data-pane-tabs]
+		)
+		:is(button:hover, a:hover, [data-coding-item] > div:first-child:is(:hover, :has([data-active]))) {
 		--tern-ink-3: var(--tern-ink);
 		--semantic-color-text-secondary: var(--tern-ink) !important;
 		--semantic-color-icon-secondary: var(--tern-ink) !important;
 	}
 
-	/* The shown row: as much of its hue as on the solid frame, with some of the frame under it. */
 	html[data-tern-look][data-tern-glass] [data-coding-rail] [data-coding-item] > div:first-child:has([data-active]) {
-		background: color-mix(in srgb, color-mix(in srgb, var(--tern-row) 40%, var(--tern-frame)) 35%, transparent);
+		--tern-tint: color-mix(in srgb, var(--tern-row) 14%, transparent);
+		background: linear-gradient(var(--tern-tint), var(--tern-tint)), var(--tern-under-tint);
+	}
+
+	/* The tab's plate has no hue to show by, and would be lost with as much: more of the frame still. */
+	html[data-tern-look][data-tern-glass] [data-pane-tab][data-active] {
+		--tern-under-tint: light-dark(
+			color-mix(in srgb, var(--tern-frame) min(100%, 2.5 * var(--tern-under-share-light, 0%)), transparent),
+			color-mix(in srgb, var(--tern-frame) min(100%, 2.5 * var(--tern-under-share-dark, 0%)), transparent)
+		);
+		background: linear-gradient(var(--tern-selected), var(--tern-selected)), var(--tern-under-tint);
 	}
 
 	html[data-tern-look][data-tern-glass] [data-frame] > main:not(:has([data-coding-app])),

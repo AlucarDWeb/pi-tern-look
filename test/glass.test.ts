@@ -1,78 +1,110 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { contrast, mixed } from "../contrast.ts";
+import { paletteOf, type Shares, sharesOf, sharesOver } from "../glass.ts";
 import { HUES, huesOf } from "../hues.ts";
-import { png, type Reach, reach } from "../pixels.ts";
 import { type Scheme, THEMES } from "../theme.ts";
 import { COLORS, type TernTheme } from "../themes.ts";
-import { contrast, mixed } from "./contrast.ts";
 
-const css = readFileSync(new URL("../glass.css", import.meta.url), "utf8");
+const css = (name: string) => readFileSync(new URL(`../${name}.css`, import.meta.url), "utf8");
 
-/** The numbers of `pattern`'s groups in glass.css, which has it once. */
-function numbers(pattern: RegExp): number[] {
-	const [found, ...more] = css.matchAll(new RegExp(pattern, "g"));
-	assert.ok(found !== undefined && more.length === 0, `glass.css has ${pattern} once`);
-	return found.slice(1).map(Number);
-}
+/** How many times the row's share of the frame the tab on screen has under it (glass.css). */
+const TAB = Number(/min\(100%, ([\d.]+) \* var\(--tern-under-share-dark/.exec(css("glass"))?.[1]);
+assert.ok(TAB > 0, "glass.css says how much of the frame is under the tab");
 
-const FRAME = String.raw`color-mix\(in srgb, var\(--tern-frame\) (\d+)%, transparent\)`;
-const [likeLight = 0, likeDark = 0] = numbers(
-	new RegExp(String.raw`--tern-page-through: light-dark\(\s*${FRAME},\s*${FRAME}\s*\)`),
-);
-const [moreLight = 0] = numbers(new RegExp(String.raw`--tern-page-through: light-dark\(${FRAME}, transparent\)`));
-const [far = 0] = numbers(/--tern-desk-reach: ([\d.]+);/);
-const [quiet = 0] = numbers(/--tern-ink-on-frame: color-mix\(in srgb, var\(--tern-ink\) (\d+)%, var\(--tern-ink-3\)\)/);
-const [hue = 0, shown = 0] = numbers(
-	/color-mix\(in srgb, color-mix\(in srgb, var\(--tern-row\) (\d+)%, var\(--tern-frame\)\) (\d+)%, transparent\)/,
-);
+/** The desktop hardest for a scheme's text, and the kindest. */
+const HARDEST = { dark: "#ffffff", light: "#000000" } as const;
+const KINDEST = { dark: "#000000", light: "#ffffff" } as const;
 
-/** The frame's own share over the picture, in percent. */
-const FRAME_SHARE = { glass: { light: likeLight, dark: likeDark }, clear: { light: moreLight, dark: 0 } };
-
-/** `picture` under glass.css's veil. */
-function veiled(scheme: Scheme, picture: string, { light, dark }: Reach): string {
-	const veil = Math.max(0, 1 - far / (scheme === "dark" ? light : dark));
-	return mixed(scheme === "dark" ? "#000000" : "#ffffff", picture, veil);
-}
-
-/** What reads worst on the frame over the picture hardest for the scheme, and how well. */
-function worst(scheme: Scheme, glass: keyof typeof FRAME_SHARE, theme: TernTheme): { text: string; read: number } {
-	const color = (name: (typeof COLORS)[number]) => theme.colors[COLORS.indexOf(name)] ?? "";
-	const [ink, frame] = [color("ink"), color("frame")];
-	const [picture, reached] =
-		scheme === "dark" ? ["#ffffff", { light: 1, dark: 0.01 }] : ["#000000", { light: 0.01, dark: 1 }];
-	const behind = mixed(frame, veiled(scheme, picture, reached), FRAME_SHARE[glass][scheme] / 100);
-	// tern.css: a tab on screen stands on `--tern-selected`.
-	const tab = scheme === "dark" ? mixed(ink, behind, 0.1) : "#ffffff";
-	const rows = [...huesOf(theme, HUES), color("accent")].map((row) =>
-		mixed(mixed(row, frame, hue / 100), behind, shown / 100),
-	);
-	const reads: [string, number][] = [
-		["quiet text", contrast(mixed(ink, color("ink-3"), quiet / 100), behind)],
-		["the tab on screen", contrast(ink, tab)],
-		...rows.map((row): [string, number] => ["the row on screen", contrast(ink, row)]),
-	];
-	const [text, read] = reads.reduce((low, each) => (each[1] < low[1] ? each : low));
-	return { text, read };
+/** Everything read on the frame over `desktop`, and how well. */
+function reads(scheme: Scheme, theme: TernTheme, shares: Shares, desktop: string): Record<string, number> {
+	const { frame, ink, quiet } = paletteOf(theme);
+	const behind = mixed(frame, desktop, shares.page / 100);
+	const under = mixed(frame, behind, shares.under / 100);
+	const quieter = mixed(ink, quiet, shares.quiet / 100);
+	// tern.css's tints: the tab on screen stands on `--tern-selected`, the row on 14% of its hue, a hovered one on 6% ink.
+	const plate = mixed(frame, behind, Math.min(1, (TAB * shares.under) / 100));
+	const tab = scheme === "dark" ? mixed(ink, plate, 0.1) : "#ffffff";
+	const hues = [...huesOf(theme, HUES), theme.colors[COLORS.indexOf("accent")] ?? ""];
+	return {
+		ink: contrast(ink, behind),
+		"quiet text": contrast(quieter, behind),
+		"the tab on screen": contrast(quieter, tab),
+		"the row on screen": Math.min(...hues.map((hue) => contrast(ink, mixed(hue, under, 0.14)))),
+		"a hovered row": contrast(ink, mixed(ink, behind, 0.06)),
+	};
 }
 
 test("text on the frame reads in every theme, over a white desktop in the dark and a black one in the light", () => {
-	for (const [glass, least] of [
+	for (const [through, least] of [
 		["glass", 4.5],
 		["clear", 3],
 	] as const)
 		for (const scheme of ["dark", "light"] as const)
 			for (const theme of THEMES[scheme]) {
-				const { text, read } = worst(scheme, glass, theme);
-				assert.ok(read >= least, `${theme.id}, ${glass}: ${text} reads ${read.toFixed(2)}`);
+				const desktop = HARDEST[scheme];
+				const shares = sharesOver(through, scheme, paletteOf(theme), desktop);
+				for (const [text, read] of Object.entries(reads(scheme, theme, shares, desktop)))
+					assert.ok(read >= least, `${theme.id}, ${through}: ${text} reads ${read.toFixed(2)}`);
 			}
 });
 
-test("a desktop as dark as a dark page, or as light as a light one, has no veil", () => {
-	const flat = (value: number) => reach(png({ width: 2, height: 2, data: new Uint8Array(12).fill(value) }));
-	assert.equal(veiled("dark", "#303030", flat(0x30)), "#303030");
-	assert.equal(veiled("light", "#d0d0d0", flat(0xd0)), "#d0d0d0");
-	assert.equal(veiled("dark", "#ffffff", flat(255)), "#5c5c5c");
-	assert.equal(veiled("light", "#000000", flat(0)), "#a3a3a3");
+test("the frame has no more of its colour than its text needs", () => {
+	for (const scheme of ["dark", "light"] as const)
+		for (const theme of THEMES[scheme]) {
+			const palette = paletteOf(theme);
+			const like = sharesOver("glass", scheme, palette, HARDEST[scheme]);
+			const read = reads(scheme, theme, like, HARDEST[scheme])["quiet text"] ?? 0;
+			assert.ok(read < 5.3, `${theme.id}: quiet text reads ${read.toFixed(2)}`);
+			assert.ok(sharesOver("clear", scheme, palette, HARDEST[scheme]).page < like.page, theme.id);
+		}
+});
+
+test("over a desktop kind to the scheme the shares are Tern's", () => {
+	for (const scheme of ["dark", "light"] as const)
+		for (const theme of THEMES[scheme])
+			assert.deepEqual(
+				sharesOver("glass", scheme, paletteOf(theme), KINDEST[scheme]),
+				scheme === "dark"
+					? { page: 38, pane: 60, quiet: 65, under: 0 }
+					: { page: 62, pane: 80, quiet: 65, under: 0 },
+			);
+});
+
+test("a pane looks as it did with Tern's shares alone, and never reads worse", () => {
+	const tern = { dark: { page: 38, pane: 60 }, light: { page: 62, pane: 80 } } as const;
+	const bytes = (color: string) => [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
+	for (const scheme of ["dark", "light"] as const)
+		for (const theme of THEMES[scheme]) {
+			const { frame, pane, ink } = paletteOf(theme);
+			for (const desktop of ["#ffffff", "#e0c8a8", "#808080", "#283048", "#000000"]) {
+				const drawn = ({ page, pane: share }: Pick<Shares, "page" | "pane">) =>
+					mixed(pane, mixed(frame, desktop, page / 100), share / 100);
+				const shares = sharesOver("glass", scheme, paletteOf(theme), desktop);
+				const [now, was] = [drawn(shares), drawn(tern[scheme])];
+				assert.ok(
+					contrast(ink, now) >= contrast(ink, was) - 0.05,
+					`${theme.id} over ${desktop}: ${now}, was ${was}`,
+				);
+				// A theme whose frame takes nearly all of the desktop leaves its panes less of it than they had.
+				if (shares.pane === 20) continue;
+				const apart = Math.max(...bytes(now).map((byte, at) => Math.abs(byte - (bytes(was)[at] ?? 0))));
+				assert.ok(apart <= 6, `${theme.id} over ${desktop}: ${now}, was ${was}`);
+			}
+		}
+});
+
+test("glass.css draws with every share, and falls back to Tern's", () => {
+	const sheet = css("glass");
+	const kind = {
+		...sharesOf("glass", { light: "#ffffff", dark: "#ffffff" }),
+		...Object.fromEntries(
+			Object.entries(sharesOf("glass", { light: "#000000", dark: "#000000" })).filter(([name]) =>
+				name.endsWith("dark"),
+			),
+		),
+	};
+	assert.equal(Object.keys(kind).length, 8);
+	for (const [name, share] of Object.entries(kind)) assert.ok(sheet.includes(`var(${name}, ${share})`), name);
 });

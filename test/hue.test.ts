@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BLOBS } from "../blobs.ts";
+import { contrast, mixed } from "../contrast.ts";
 import { shapeIn, withHue } from "../hue.ts";
 import { distance, HUES, huesOf, labOf } from "../hues.ts";
 import { THEMES } from "../theme.ts";
 import { COLORS } from "../themes.ts";
-import { contrast, mixed } from "./contrast.ts";
 
 test("the first projects all take different hues, and a project keeps its own", () => {
 	const names = Array.from({ length: HUES }, (_, at) => `project-${at}`);

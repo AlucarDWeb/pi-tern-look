@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { contrast, mixed } from "../contrast.ts";
 import { colorsOf, DEFAULT_THEME, THEMES, themeOf } from "../theme.ts";
 import { COLORS } from "../themes.ts";
-import { contrast, mixed } from "./contrast.ts";
 
 test("every theme gives every colour, under an id of its own", () => {
 	assert.equal(THEMES.dark.length, 54);

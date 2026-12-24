@@ -29,6 +29,7 @@ import {
 	type MotionValue,
 } from "./contract.ts";
 import { FontHold, FontSection } from "./font-picker.tsx";
+import { paletteOf, sharesOf } from "./glass.ts";
 import { useKnown } from "./known.ts";
 import { messages } from "./messages.ts";
 import { moveAlways } from "./motion.ts";
@@ -113,11 +114,24 @@ export function LookHold() {
 			wearRemembered();
 			return;
 		}
-		const theme = look === "tern" ? colorsOf(themeOf("dark", dark), themeOf("light", light)) : {};
+		const themes = look === "tern" ? { dark: themeOf("dark", dark), light: themeOf("light", light) } : undefined;
+		const theme = themes === undefined ? {} : colorsOf(themes.dark, themes.light);
 		const dress: Dress =
 			glass === "solid" || picture === null
 				? { look, colors: theme }
-				: { look, colors: { ...theme, ...picture }, glass };
+				: {
+						look,
+						colors: {
+							...theme,
+							"--tern-backdrop": picture.picture,
+							...sharesOf(
+								glass,
+								picture,
+								themes && { dark: paletteOf(themes.dark), light: paletteOf(themes.light) },
+							),
+						},
+						glass,
+					};
 		wear(dress);
 		remember(dress);
 	}, [look, dark, light, glass, picture]);

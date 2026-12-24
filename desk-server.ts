@@ -8,6 +8,9 @@ import { reach } from "./pixels.ts";
 import { ternLookPlugin } from "./plugin.ts";
 import { Wallpaper } from "./wallpaper.ts";
 
+/** Where there is no picture. */
+const NONE = { picture: "", light: "", dark: "" };
+
 export function serveDesk(host: FacetHost<PiRoamPrincipal>): void {
 	let wallpaper: Wallpaper | undefined;
 	host.serve(
@@ -17,13 +20,13 @@ export function serveDesk(host: FacetHost<PiRoamPrincipal>): void {
 			const { cacheDir } = self.registry(ServerRuntime).value;
 			wallpaper ??= new Wallpaper(join(cacheDir, `${ternLookPlugin.id("desktop")}.json`));
 			const desktop = wallpaper;
-			const drawn = self.writable({ picture: "", light: 1, dark: 1 });
+			const drawn = self.writable(NONE);
 			const mac = self.writable(process.platform === "darwin");
 			const read = async () => {
 				const image = await desktop.current();
 				drawn.set(
 					image === undefined
-						? { picture: "", light: 1, dark: 1 }
+						? NONE
 						: { picture: `data:image/png;base64,${Buffer.from(image).toString("base64")}`, ...reach(image) },
 				);
 			};

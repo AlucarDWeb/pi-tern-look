@@ -63,10 +63,9 @@ test("a PNG holds the pixels it was made from", () => {
 
 test("a picture's reach is its lightest and its darkest pixel, each as the grey as light", () => {
 	const of = (...data: number[]) => reach(png({ width: 2, height: data.length / 6, data: Uint8Array.from(data) }));
-	assert.deepEqual(of(51, 51, 51, 204, 204, 204, 102, 102, 102, 153, 153, 153), { light: 0.8, dark: 0.8 });
-	// Green is lighter than blue.
-	assert.deepEqual(of(0, 255, 0, 0, 0, 255), { light: 0.86, dark: 0.7 });
-	// Never 0, which glass.css divides by.
-	assert.deepEqual(of(0, 0, 0, 0, 0, 0), { light: 0.01, dark: 1 });
-	assert.deepEqual(of(255, 255, 255, 255, 255, 255), { light: 1, dark: 0.01 });
+	const greys = [51, 204, 102, 153].flatMap((grey) => [grey, grey, grey]);
+	assert.deepEqual(of(...greys), { light: "#cccccc", dark: "#333333" });
+	// Green is lighter than blue, and neither is as light as a grey of theirs: the next one out.
+	assert.deepEqual(of(0, 255, 0, 0, 0, 255), { light: "#dcdcdc", dark: "#4b4b4b" });
+	assert.deepEqual(of(0, 0, 0, 255, 255, 255), { light: "#ffffff", dark: "#000000" });
 });

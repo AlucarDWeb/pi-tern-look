@@ -36,9 +36,9 @@ Your settings → Preferences → Appearance → **Tern look**:
 - **Off**: Pi Roam as it ships.
 
 **Tern transparency**, beside it, lets the desktop show through: **Like Tern** (its default opacity, 60%), **More** (35%)
-or **None**. A light wallpaper is dimmed in the dark, and a dark one lightened in the light, so that the sidebar and the
-top bar read well. **Tern motion** follows the device, its Reduce Motion included, until you choose **Always**: then the
-page moves whatever the system says, as Tern does.
+or **None**. Over a light wallpaper in the dark, or a dark one in the light, the sidebar and the top bar let through a
+little less, as much as their text needs. **Tern motion** follows the device, its Reduce Motion included, until you
+choose **Always**: then the page moves whatever the system says, as Tern does.
 
 Your settings → **Tern themes**: Tern's 54 dark and 48 light themes. The page wears one of each, Abyss and Classic until
 you pick; Preferences → Theme says which shows. **Change Tern theme…** in the command menu lists those of the scheme on
@@ -60,8 +60,9 @@ Pi Roam's window is opaque and no plugin can change that, so the page draws the 
 reads the main screen's wallpaper, blurs it once (`wallpaper.ts`, macOS only) and hands it to the owner's pages, which
 place it as the window lies on the screen. So other windows behind Pi Roam don't show, a wallpaper that is a video shows
 nothing, and a page open on another computer shows this Mac's. It is looked at again when the window comes to the front.
-With the picture goes how light and how dark it gets (`reach` in `pixels.ts`): `glass.css` lays a veil over one too far
-from the page's own colors for the text on the frame to read.
+With the picture goes how light and how dark it gets (`reach` in `pixels.ts`). From that and the theme's colors `glass.ts`
+works out how much of the frame's own color its text needs over the picture, never less than Tern's opacity gives, and
+how much less the panes then need to look the same.
 The last blurred picture is kept, one only, in Pi's cache folder: macOS goes on showing a wallpaper whose file was deleted
 or moved, and so does the page. Where there is no picture to show, Tern transparency's row in the settings says why.
 

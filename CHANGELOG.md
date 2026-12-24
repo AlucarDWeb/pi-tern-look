@@ -2,9 +2,9 @@
 
 ### Changed
 
-- The sidebar and the top bar read well over any wallpaper. In the dark a light wallpaper is dimmed, and in the light a
-  dark one lightened, as much as their text needs; the names of the session and the tab on screen, and the times, are
-  stronger. A wallpaper as dark or as light as the page shows as it did.
+- The sidebar and the top bar read well over any wallpaper: over a light one in the dark, or a dark one in the light, they
+  let through a little less, as much as their text needs in the theme you wear. The panes stay as they were in Like Tern;
+  in More they let through less too, and read. Any other wallpaper shows as it did.
 
 ## [0.1.5]
 
