@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "ferdinando.tern-look",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"title": "Tern look",
 	"description": "Dresses Pi Roam as Tern: Geist and Ioskeley Mono, Tern's 102 built-in themes, rounded islands on a black frame, glass popups, and Tern's hover, press and entrance motion."
 }

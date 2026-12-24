@@ -1,3 +1,7 @@
+## [0.1.2]
+
+No change to the plugin itself: `AGENTS.md` says how to develop it.
+
 ## [0.1.1]
 
 ### Added
