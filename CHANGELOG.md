@@ -1,3 +1,13 @@
+## [Unreleased]
+
+### Changed
+
+- A conversation takes the width of its pane, up to 1728px, with the side room it has beside another pane; its text runs
+  in longer lines. A new session's composer keeps its width.
+- Less empty room in a conversation: the agent's steps, notes and thoughts stand closer together, about half as far
+  apart, and your message and the final answer keep more room around them. A note's rule is as tall as its text, and the
+  composer is less tall. A phone keeps its spacing.
+
 ## [0.1.3]
 
 No change to the plugin itself: `AGENTS.md` says to clean up after a change.

@@ -24,6 +24,58 @@ html[data-tern-look] {
 	--tern-strong: color-mix(in oklab, var(--tern-ink), light-dark(black, white) 45%);
 }
 
+/* ── Its column, and the room between its rows ───────────────────────────────────────────────────────────────────── */
+
+@media (width >= 48rem) {
+	/* Alone in a wide pane the column fills it, with the side room it has in a narrower one, and is centred past its
+	 * widest. A new session's composer stands by itself in the middle of its screen, at Pi Roam's width. */
+	html[data-tern-look] [class*="_column_column"]:not(:has(> [data-coding-start-composer])) {
+		max-inline-size: calc(var(--tern-column) + 2 * var(--transcript-column-padding));
+	}
+
+	/* The line at a conversation's start, and a gap's, centre their words in themselves: as wide as the column, or a
+	 * paragraph's cap, narrower than it, would leave them left of its middle. */
+	html[data-tern-look] :is([data-transcript-edge], [data-transcript-gap]) {
+		max-inline-size: none;
+	}
+
+	/* A run's lines (its steps, its thoughts, Working…) one against the other: each is a target 40px tall with a fill of
+	 * 28px, so their fills stand 12px apart. */
+	html[data-tern-look] [data-row-key]:is([data-row-key^="act:"], [data-row-key^="s:"], [data-row-key^="th:"]) {
+		padding-block: var(--tern-turn, 0px) 0;
+	}
+
+	/* What comes first after a message (another plugin's stands one deeper), or after an answer, stands off it. */
+	html[data-tern-look] [data-row-key]:has(
+			> :is([data-transcript-user], [data-transcript-answer="final"]),
+			> [data-transcript-entry] > [data-transcript-user]
+		)
+		+ [data-row-key] {
+		--tern-turn: var(--tern-room);
+	}
+
+	/* A thought open: its text ends the row. */
+	html[data-tern-look] [data-row-key^="th:"]:has([class*="rows_thinking"]) {
+		padding-block-end: calc(var(--tern-room) / 2);
+	}
+
+	/* An answer in the place of Working…: Pi Roam pads its first line to stand where that line's words were, and here
+	 * that is all its room, as it was the line's. */
+	html[data-tern-look] [data-row-key]:has(> [data-transcript-alone]) {
+		padding-block: var(--tern-turn, 0px) 0;
+	}
+
+	/* The answer that ends the turn stands apart from its steps. Only now is it known to be the one: at the list's end
+	 * its text stays where it was written, and the steps above it move. */
+	html[data-tern-look] [data-row-key]:has(> [data-transcript-answer="final"]) {
+		padding-block: calc(2 * var(--tern-room)) var(--tern-room);
+	}
+
+	html[data-tern-look] [data-row-key]:has(> [data-transcript-answer="final"][data-transcript-alone]) {
+		padding-block-start: var(--tern-room);
+	}
+}
+
 /* ── The person's message ────────────────────────────────────────────────────────────────────────────────────────── */
 
 html[data-tern-look] [data-transcript-user="own"] [class*="message-module_bubble"] {
@@ -40,9 +92,11 @@ html[data-tern-look] [data-transcript-user="own"] [class*="message-module_bubble
 		--semantic-typography-prose-primary-line-height: 1.65;
 	}
 
-	/* Reading lines of some 75 characters; code and tables keep the column's width. */
-	html[data-tern-look] [data-transcript-markdown] :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
-		max-inline-size: 40rem;
+	/* Long lines, but not the widest column's; code and tables take all of it. A compaction's summary and a handoff's
+	 * note, open in their tab, too. */
+	html[data-tern-look] :is([data-transcript-markdown], [data-transcript-context])
+		:is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+		max-inline-size: var(--tern-measure);
 	}
 }
 
@@ -127,6 +181,26 @@ html[data-tern-look] :where([data-row-key]:has(+ [data-row-key])) [data-transcri
 @media (width >= 48rem) {
 	html[data-tern-look] :where([data-row-key]:has(+ [data-row-key])) [data-transcript-answer="note"] {
 		--semantic-typography-prose-primary-font-size: 0.84375rem;
+		min-block-size: 0;
+	}
+
+	/* Its rule is as tall as its text: the room Pi Roam gives the first line of one that took the place of Working… goes
+	 * outside, and the text stays where it is. */
+	html[data-tern-look] [data-row-key]:has(+ [data-row-key]):has(> [data-transcript-answer="note"]) {
+		padding-block: calc(var(--tern-room) + var(--tern-turn, 0px)) var(--tern-room);
+	}
+
+	html[data-tern-look]
+		:where([data-row-key]:has(+ [data-row-key]))
+		[data-transcript-answer="note"][data-transcript-alone]
+		[data-transcript-markdown]
+		> :first-child {
+		padding-block-start: 0;
+	}
+
+	/* That line, fading out over it. */
+	html[data-tern-look] :where([data-row-key]:has(+ [data-row-key])) [data-transcript-handover] {
+		inset-block-start: calc(-1 * var(--tern-room));
 	}
 }
 
@@ -210,7 +284,7 @@ html[data-tern-look]
 /* ── What it thinks ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 html[data-tern-look] :is([class*="rows_thinking"], [class*="steps_view_thought"]) {
-	max-inline-size: 40rem;
+	max-inline-size: var(--tern-measure);
 	padding-inline-start: 0.875rem;
 	box-shadow: inset 2px 0 0 color-mix(in srgb, var(--tern-thinking) 40%, transparent);
 	color: var(--tern-thinking);

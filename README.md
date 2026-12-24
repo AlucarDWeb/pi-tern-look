@@ -75,6 +75,8 @@ Made compact, Pi Roam's rail only hides its list; `rail-compact.css` shows the b
 
 A conversation's looks are in `output.css`: by `data-transcript-answer` (`note` on the way, `final`), the activity and
 step rows, and the thinking. Their colors are the ones Tern gives an agent's chat (`--omp-mdHeading`, …).
+So is its spacing: the column fills its pane up to `--tern-column`, prose's lines stop at `--tern-measure`, and
+`--tern-room` is the room around what is read (all three in `tern.css`).
 
 The person's font goes before Tern's own (`--own-font-ui`, `--own-font-code` in `tern.css`). The server reads the files in
 the user's and the machine's font folders for their names (`font-file.ts`); a device without the chosen font gets its
