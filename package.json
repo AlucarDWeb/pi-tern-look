@@ -1,6 +1,6 @@
 {
 	"name": "pi-tern-look",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "A Pi Roam plugin that dresses it as Tern: its fonts, 102 themes, see-through window and motion.",
 	"license": "MIT",
 	"author": "Ferdinando Furci",
