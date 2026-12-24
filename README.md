@@ -59,6 +59,8 @@ Pi Roam's window is opaque and no plugin can change that, so the page draws the 
 reads the main screen's wallpaper, blurs it once (`wallpaper.ts`, macOS only) and hands it to the owner's pages, which
 place it as the window lies on the screen. So other windows behind Pi Roam don't show, a wallpaper that is a video shows
 nothing, and a page open on another computer shows this Mac's. It is looked at again when the window comes to the front.
+The last blurred picture is kept, one only, in Pi's cache folder: macOS goes on showing a wallpaper whose file was deleted
+or moved, and so does the page. Where there is no picture to show, Tern transparency's row in the settings says why.
 
 With motion on Always, `motion.ts` answers "no preference" to every `prefers-reduced-motion` in the page's style sheets
 and to `matchMedia`, Pi Roam's own included.

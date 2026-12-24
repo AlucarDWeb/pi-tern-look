@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Fixed
+
+- The desktop still shows through after the wallpaper's file is deleted or moved, as macOS goes on showing it. Where the
+  wallpaper can't be read at all, Tern transparency in Preferences says so.
+
 ## [0.1.4]
 
 ### Changed

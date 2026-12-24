@@ -12,6 +12,9 @@ export const messages = ternLookPlugin.messages({
 		off: "Off",
 		glassRow: "Tern transparency",
 		glassHint: "Your Mac's wallpaper shows through the page, blurred. Other windows behind it don't.",
+		noDesktop:
+			"Your Mac's wallpaper can't be read, so nothing shows through. Choosing another picture in System Settings brings transparency back.",
+		noMac: "Pi doesn't run on a Mac here, so there is no wallpaper to show through.",
 		glass: "Like Tern",
 		clear: "More",
 		solid: "None",
@@ -52,6 +55,9 @@ export const messages = ternLookPlugin.messages({
 		off: "Spento",
 		glassRow: "Trasparenza di Tern",
 		glassHint: "Lo sfondo della scrivania del Mac traspare sfocato dietro la pagina. Le altre finestre no.",
+		noDesktop:
+			"Lo sfondo del Mac non si può leggere, quindi non traspare nulla. Scegliendo un'altra immagine in Impostazioni di Sistema la trasparenza torna.",
+		noMac: "Qui Pi non gira su un Mac, quindi non c'è uno sfondo da far trasparire.",
 		glass: "Come Tern",
 		clear: "Di più",
 		solid: "Nessuna",

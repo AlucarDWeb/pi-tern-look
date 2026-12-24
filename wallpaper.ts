@@ -2,7 +2,7 @@
 // blurred here once, so the page draws a plain picture. macOS tells which picture, `sips` reads its format.
 
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -26,31 +26,84 @@ const screen = $.NSScreen.screens.objectAtIndex(0);
 const url = $.NSWorkspace.sharedWorkspace.desktopImageURLForScreen(screen);
 JSON.stringify({ path: url.isNil() ? "" : url.path.js, width: screen.frame.size.width, height: screen.frame.size.height });`;
 
-type Desktop = { readonly path: string; readonly width: number; readonly height: number };
+export type Desktop = { readonly path: string; readonly width: number; readonly height: number };
 
-/** Keeps the last picture made; the desktop is asked again after `FRESH_MS`. */
+/** What the Mac answers: a test has answers of its own. */
+export type Mac = {
+	/** The desktop's picture, by its file; `undefined` where none is named (not a Mac). */
+	readonly desktop: () => Promise<Desktop | undefined>;
+	readonly blurred: (desktop: Desktop) => Promise<Uint8Array>;
+};
+
+/** A blurred picture, the file it was made from, and that file's state then (`from`: empty for one read back). */
+type Kept = { readonly path: string; readonly from: string; readonly image: Uint8Array };
+
+/** Keeps the last picture made, in `file` too; the desktop is asked again after `FRESH_MS`. */
 export class Wallpaper {
-	/** The last picture made, and what it was made from. */
-	#kept: { readonly from: string; readonly image: Uint8Array } | undefined;
+	readonly #file: string;
+	readonly #mac: Mac;
+	#kept: Kept | undefined;
 	#asked: { readonly at: number; readonly answer: Promise<Uint8Array | undefined> } | undefined;
 
-	/** The desktop behind the windows; `undefined` where there is none to read (not a Mac, a video, a file gone). */
-	current(): Promise<Uint8Array | undefined> {
-		if (process.platform !== "darwin") return Promise.resolve(undefined);
+	constructor(file: string, mac: Mac = { desktop, blurred }) {
+		this.#file = file;
+		this.#mac = mac;
+	}
+
+	/** The desktop behind the windows; `undefined` where there is none to show (not a Mac, a video, a file never read). */
+	async current(): Promise<Uint8Array | undefined> {
 		if (this.#asked === undefined || Date.now() - this.#asked.at > FRESH_MS)
 			this.#asked = { at: Date.now(), answer: this.#read().catch(() => undefined) };
-		return this.#asked.answer;
+		const asked = this.#asked;
+		const image = await asked.answer;
+		// None is no answer to hold on to: another picture may be chosen the moment the page says so.
+		if (image === undefined && this.#asked === asked) this.#asked = undefined;
+		return image;
 	}
 
 	async #read(): Promise<Uint8Array | undefined> {
-		const { stdout } = await run("/usr/bin/osascript", ["-l", "JavaScript", "-e", ASK], LIMITS);
-		const desktop = JSON.parse(stdout) as Desktop;
-		if (desktop.path === "" || !(desktop.width > 0 && desktop.height > 0)) return undefined;
-		const { mtimeMs, size } = await stat(desktop.path);
-		const from = JSON.stringify([desktop, mtimeMs, size]);
-		if (this.#kept?.from !== from) this.#kept = { from, image: await blurred(desktop) };
-		return this.#kept.image;
+		const now = await this.#mac.desktop();
+		if (now === undefined) return undefined;
+		try {
+			const { mtimeMs, size } = await stat(now.path);
+			const from = JSON.stringify([now, mtimeMs, size]);
+			if (this.#kept?.from !== from) {
+				this.#kept = { path: now.path, from, image: await this.#mac.blurred(now) };
+				await writeKept(this.#file, this.#kept);
+			}
+		} catch {
+			// Deleted, moved, its disk away or access refused. macOS still shows it, so the last one made from it stays.
+			this.#kept ??= await readKept(this.#file);
+		}
+		return this.#kept?.path === now.path ? this.#kept.image : undefined;
 	}
+}
+
+/** For a file lost while Pi was not running. Not written, it is only not there then. */
+async function writeKept(file: string, { path, image }: Kept): Promise<void> {
+	const whole = `${file}.new`;
+	const text = JSON.stringify({ path, image: Buffer.from(image).toString("base64") });
+	await writeFile(whole, text, { mode: 0o600 })
+		.then(() => rename(whole, file))
+		.catch(() => {});
+}
+
+/** The picture kept in `file`; `undefined` where it holds none. */
+async function readKept(file: string): Promise<Kept | undefined> {
+	try {
+		const { path, image } = JSON.parse(await readFile(file, "utf8"));
+		const bytes = Buffer.from(image, "base64");
+		return bytes.toString("latin1", 1, 4) === "PNG" ? { path, from: "", image: bytes } : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+async function desktop(): Promise<Desktop | undefined> {
+	if (process.platform !== "darwin") return undefined;
+	const { stdout } = await run("/usr/bin/osascript", ["-l", "JavaScript", "-e", ASK], LIMITS);
+	const now = JSON.parse(stdout) as Desktop;
+	return now.path !== "" && now.width > 0 && now.height > 0 ? now : undefined;
 }
 
 async function blurred({ path, width, height }: Desktop): Promise<Uint8Array> {
