@@ -502,6 +502,8 @@ html[data-tern-look] [data-account] {
 html[data-tern-look] [data-coding-rail] {
 	/* A row's hue: its project's, else (a session in no project) the accent. */
 	--tern-row: var(--tern-accent);
+	/* The shown row's fill lies under the rows, not under the rail. */
+	isolation: isolate;
 }
 
 html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue="1"]),
@@ -577,8 +579,19 @@ html[data-tern-look] [data-coding-item]:has(> div:first-child [data-tern-hue]) >
 	pointer-events: none;
 }
 
+/* The shown row's fill, a part of its own: it glides from the row shown before (rail-glide.ts). */
 html[data-tern-look] [data-coding-rail] [data-coding-item] > div:first-child:has([data-active]) {
+	background: transparent;
+}
+
+html[data-tern-look] [data-coding-rail] [data-coding-item] > div:first-child:has([data-active])::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
 	background: color-mix(in srgb, var(--tern-row) 14%, transparent);
+	pointer-events: none;
 }
 
 html[data-tern-look] [data-coding-item-of="session"] {
@@ -637,7 +650,7 @@ html[data-tern-look] [data-coding-item] [data-coding-item-of="session"]:has(> di
 			color 0.15s var(--tern-ease);
 	}
 
-	html[data-tern-look] [data-pane-tab]::before {
+	html[data-tern-look] [data-pane-tab]:not([data-active])::before {
 		content: none;
 	}
 
@@ -650,7 +663,16 @@ html[data-tern-look] [data-coding-item] [data-coding-item-of="session"]:has(> di
 		padding-inline-end: 11px;
 	}
 
+	/* The shown tab's pill, a part of its own: it glides from the tab shown before (main-glide.ts). */
 	html[data-tern-look] [data-pane-tab][data-active] {
+		background: transparent;
+	}
+
+	html[data-tern-look] [data-pane-tab][data-active]::before {
+		z-index: -1;
+		inset: 0;
+		border: 0;
+		border-radius: inherit;
 		background: var(--tern-selected);
 	}
 

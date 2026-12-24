@@ -30,6 +30,7 @@ import {
 } from "./contract.ts";
 import { FontHold, FontSection } from "./font-picker.tsx";
 import { paletteOf, sharesOf } from "./glass.ts";
+import { glides } from "./glides.ts";
 import { useKnown } from "./known.ts";
 import { messages } from "./messages.ts";
 import { moveAlways } from "./motion.ts";
@@ -139,6 +140,7 @@ export function LookHold() {
 	const moves = dressed && motion === "always";
 	useLayoutEffect(() => (moves ? moveAlways() : undefined), [moves]);
 	useLayoutEffect(() => (dressed ? followRail() : undefined), [dressed]);
+	useLayoutEffect(() => (dressed ? glides() : undefined), [dressed]);
 	// The plugin going away (turned off, replaced) takes its look with it.
 	useLayoutEffect(() => undress, []);
 	useCommand(ChangeTernTheme, () => ({ page: <ThemePage /> }));

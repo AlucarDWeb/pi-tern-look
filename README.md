@@ -79,6 +79,14 @@ another device may give it another.
 Made compact, Pi Roam's rail only hides its list; `rail-compact.css` shows the blobs of that list again, and
 `rail-compact.ts` keeps their names beside them as it scrolls.
 
+Pi Roam draws each change of its layout in one frame; `glides.ts` finds the rail and the main area and lets them glide
+there. The layout is Pi's own, done once and never held back: what moves is a transform, a clip or a fade over it, begun
+from where a part was seen before the change, and nothing of it stays afterwards. `rail-glide.ts` moves the rail's rows
+and the shown session's mark, `leaving-words.ts` fades the words of rows that went, `rail-edge.ts` moves the edge between
+the rail and the panes as the rail is made compact or full, and `main-glide.ts` with `motion.css` brings in the next
+session and moves the shown tab's pill. None of it watches a conversation. A move starts only once its first frame is
+drawn, or WebKit, whose clock runs during that long frame, would show the end of it alone.
+
 A conversation's looks are in `output.css`: by `data-transcript-answer` (`note` on the way, `final`), the activity and
 step rows, and the thinking. Their colors are the ones Tern gives an agent's chat (`--omp-mdHeading`, …).
 So is its spacing: the column fills its pane up to `--tern-column`, prose's lines stop at `--tern-measure`, and
