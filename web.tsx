@@ -33,14 +33,17 @@ import { useKnown } from "./known.ts";
 import { messages } from "./messages.ts";
 import { moveAlways } from "./motion.ts";
 import { ProjectBlob } from "./project-blob.tsx";
+import { followRail } from "./rail-compact.ts";
 import { colorsOf, themeOf } from "./theme.ts";
 import { ChangeTernTheme, ThemePage, ThemeSection } from "./theme-picker.tsx";
 // Before tern.css, whose colours for the look replace the ones it falls back to.
 import "./output.css";
 import "./tern.css";
-// After tern.css, whose frame and islands these let the desktop through and whose popups these move.
+// After tern.css, whose frame and islands these let the desktop through, whose popups these move and whose rail this
+// makes compact.
 import "./glass.css";
 import "./motion.css";
+import "./rail-compact.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
@@ -90,7 +93,8 @@ export function LookHold() {
 	const light = useKnown(LightTheme);
 	const glass = useKnown(Glass);
 	const motion = useKnown(Motion);
-	const through = look !== undefined && look !== "off" && glass !== undefined && glass !== "solid";
+	const dressed = look !== undefined && look !== "off";
+	const through = dressed && glass !== undefined && glass !== "solid";
 	const picture = useBackdrop(through);
 	useLayoutEffect(() => {
 		// The picture too: until the server says which it is, the one remembered stays.
@@ -113,8 +117,9 @@ export function LookHold() {
 		remember(dress);
 	}, [look, dark, light, glass, picture]);
 	useDeskPlace(through);
-	const moves = look !== undefined && look !== "off" && motion === "always";
+	const moves = dressed && motion === "always";
 	useLayoutEffect(() => (moves ? moveAlways() : undefined), [moves]);
+	useLayoutEffect(() => (dressed ? followRail() : undefined), [dressed]);
 	// The plugin going away (turned off, replaced) takes its look with it.
 	useLayoutEffect(() => undress, []);
 	useCommand(ChangeTernTheme, () => ({ page: <ThemePage /> }));
