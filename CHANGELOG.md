@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Changed
+
+- The sidebar and the top bar read well over any wallpaper: over a light one in the dark, or a dark one in the light, they
+  let through a little less, as much as their text needs in the theme you wear. The panes stay as they were in Like Tern;
+  in More they let through less too, and read. Any other wallpaper shows as it did.
+
 ## [0.1.5]
 
 ### Fixed
