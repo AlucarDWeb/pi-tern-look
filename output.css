@@ -33,14 +33,23 @@ html[data-tern-look] {
 		max-inline-size: calc(var(--tern-column) + 2 * var(--transcript-column-padding));
 	}
 
+	/* The line at a conversation's start, and a gap's, centre their words in themselves: as wide as the column, or a
+	 * paragraph's cap, narrower than it, would leave them left of its middle. */
+	html[data-tern-look] :is([data-transcript-edge], [data-transcript-gap]) {
+		max-inline-size: none;
+	}
+
 	/* A run's lines (its steps, its thoughts, Working…) one against the other: each is a target 40px tall with a fill of
 	 * 28px, so their fills stand 12px apart. */
 	html[data-tern-look] [data-row-key]:is([data-row-key^="act:"], [data-row-key^="s:"], [data-row-key^="th:"]) {
 		padding-block: var(--tern-turn, 0px) 0;
 	}
 
-	/* What comes first after the person's message, or after an answer, stands off it. */
-	html[data-tern-look] [data-row-key]:has(> :is([data-transcript-user], [data-transcript-answer="final"]))
+	/* What comes first after a message (another plugin's stands one deeper), or after an answer, stands off it. */
+	html[data-tern-look] [data-row-key]:has(
+			> :is([data-transcript-user], [data-transcript-answer="final"]),
+			> [data-transcript-entry] > [data-transcript-user]
+		)
 		+ [data-row-key] {
 		--tern-turn: var(--tern-room);
 	}
@@ -83,8 +92,10 @@ html[data-tern-look] [data-transcript-user="own"] [class*="message-module_bubble
 		--semantic-typography-prose-primary-line-height: 1.65;
 	}
 
-	/* Long lines, but not the widest column's; code and tables take all of it. */
-	html[data-tern-look] [data-transcript-markdown] :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+	/* Long lines, but not the widest column's; code and tables take all of it. A compaction's summary and a handoff's
+	 * note, open in their tab, too. */
+	html[data-tern-look] :is([data-transcript-markdown], [data-transcript-context])
+		:is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
 		max-inline-size: var(--tern-measure);
 	}
 }
