@@ -16,9 +16,6 @@ const BLUR = 56;
 /** How wide the blurred picture is, in pixels: enough for a blur this wide to scale up smoothly. */
 const WIDTH = 480;
 
-/** How long the picture on the desktop is taken to be the one last asked for. */
-const FRESH_MS = 20_000;
-
 const LIMITS = { timeout: 15_000, maxBuffer: 1 << 20 };
 
 const ASK = `ObjC.import("AppKit");
@@ -38,27 +35,34 @@ export type Mac = {
 /** A blurred picture, the file it was made from, and that file's state then (`from`: empty for one read back). */
 type Kept = { readonly path: string; readonly from: string; readonly image: Uint8Array };
 
-/** Keeps the last picture made, in `file` too; the desktop is asked again after `FRESH_MS`. */
+/** Keeps the last picture made, in `file` too; the desktop is asked at every look. */
 export class Wallpaper {
 	readonly #file: string;
 	readonly #mac: Mac;
 	#kept: Kept | undefined;
-	#asked: { readonly at: number; readonly answer: Promise<Uint8Array | undefined> } | undefined;
+	/** The last look begun or waiting, and the one that waits for it, if any. */
+	#last: Promise<unknown> = Promise.resolve();
+	#next: Promise<Uint8Array | undefined> | undefined;
 
 	constructor(file: string, mac: Mac = { desktop, blurred }) {
 		this.#file = file;
 		this.#mac = mac;
 	}
 
-	/** The desktop behind the windows; `undefined` where there is none to show (not a Mac, a video, a file never read). */
-	async current(): Promise<Uint8Array | undefined> {
-		if (this.#asked === undefined || Date.now() - this.#asked.at > FRESH_MS)
-			this.#asked = { at: Date.now(), answer: this.#read().catch(() => undefined) };
-		const asked = this.#asked;
-		const image = await asked.answer;
-		// None is no answer to hold on to: another picture may be chosen the moment the page says so.
-		if (image === undefined && this.#asked === asked) this.#asked = undefined;
-		return image;
+	/**
+	 * The desktop behind the windows; `undefined` where there is none to show (not a Mac, a video, a file never read).
+	 * One look at a time, so answers come in the order asked. Those that come during a look share the next one: the
+	 * desktop may have changed since the look under way asked.
+	 */
+	current(): Promise<Uint8Array | undefined> {
+		if (this.#next === undefined) {
+			this.#next = this.#last.then(() => {
+				this.#next = undefined;
+				return this.#read().catch(() => undefined);
+			});
+			this.#last = this.#next;
+		}
+		return this.#next;
 	}
 
 	async #read(): Promise<Uint8Array | undefined> {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readdir, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, mock, test } from "node:test";
+import { afterEach, beforeEach, test } from "node:test";
 import { type Mac, Wallpaper } from "../wallpaper.ts";
 
 let folder = "";
@@ -13,10 +13,8 @@ beforeEach(async () => {
 	kept = join(folder, "kept.json");
 	picture = join(folder, "picture.jpg");
 	await writeFile(picture, "one");
-	mock.timers.enable({ apis: ["Date"] });
 });
 afterEach(async () => {
-	mock.timers.reset();
 	await rm(folder, { recursive: true });
 });
 
@@ -33,9 +31,8 @@ function mac(path: string) {
 	return { answers, answering };
 }
 
-/** What `wallpaper` shows, asked once the last answer is too old to stand. */
+/** What `wallpaper` shows: no time passes between two looks. */
 async function shown(wallpaper: Wallpaper): Promise<string | undefined> {
-	mock.timers.tick(60_000);
 	const image = await wallpaper.current();
 	return image === undefined ? undefined : Buffer.from(image).toString("latin1", 5);
 }
@@ -64,13 +61,55 @@ test("a file that is there but can't be made into a picture leaves the last one"
 test("another wallpaper that can't be read never shows the one before", async () => {
 	const { answers, answering } = mac(picture);
 	const wallpaper = new Wallpaper(kept, answering);
-	await shown(wallpaper);
+	assert.equal(await shown(wallpaper), "one");
 	answers.path = join(folder, "other.jpg");
 	assert.equal(await shown(wallpaper), undefined);
 	assert.equal(await shown(new Wallpaper(kept, answering)), undefined);
-	// None is asked again at once: the person may have just chosen one.
+});
+
+test("another wallpaper shows at the next look", async () => {
+	const { answers, answering } = mac(picture);
+	const wallpaper = new Wallpaper(kept, answering);
+	assert.equal(await shown(wallpaper), "one");
+	answers.path = join(folder, "other.jpg");
 	await writeFile(answers.path, "other");
-	assert.equal(Buffer.from((await wallpaper.current()) ?? []).toString("latin1", 5), "other");
+	assert.equal(await shown(wallpaper), "other");
+});
+
+test("a wallpaper that can be read shows at the look after one that couldn't", async () => {
+	const { answers, answering } = mac(join(folder, "missing.jpg"));
+	const wallpaper = new Wallpaper(kept, answering);
+	assert.equal(await shown(wallpaper), undefined);
+	answers.path = picture;
+	assert.equal(await shown(wallpaper), "one");
+});
+
+test("looks that come during one that asked before the desktop changed share the next, answered after it", async () => {
+	const { answers, answering } = mac(picture);
+	const asked = Promise.withResolvers<void>();
+	const answered = Promise.withResolvers<void>();
+	let asks = 0;
+	const desktop = async () => {
+		const now = await answering.desktop();
+		asks++;
+		asked.resolve();
+		await answered.promise;
+		return now;
+	};
+	const wallpaper = new Wallpaper(kept, { ...answering, desktop });
+	const order: (string | undefined)[] = [];
+	const look = async () => {
+		order.push(await shown(wallpaper));
+	};
+	const looks = [look()];
+	await asked.promise;
+	answers.path = join(folder, "other.jpg");
+	await writeFile(answers.path, "other");
+	looks.push(look(), look());
+	answered.resolve();
+	await Promise.all(looks);
+	assert.deepEqual(order, ["one", "other", "other"]);
+	assert.equal(asks, 2);
 });
 
 test("a picture is made again only once its file changed", async () => {
