@@ -3,7 +3,7 @@
 // (cut off at the rail's side, or drawn on over it by a shadow of themselves), with their tabs and conversations where
 // they were, and the edge glides to its place.
 
-import { Moves, pushed } from "./glide.ts";
+import { between, leftOf, Moves, pushed } from "./glide.ts";
 
 /** A column that starts this near its pane's side (px) fills it. */
 const FILLED = 80;
@@ -121,7 +121,7 @@ export class RailEdge {
 	#now(): number | undefined {
 		if (this.#run === undefined) return undefined;
 		const { move, from, to } = this.#run;
-		return from + (to - from) * (move.effect?.getComputedTiming().progress ?? 1);
+		return between(from, to, leftOf(move));
 	}
 }
 

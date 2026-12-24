@@ -15,6 +15,13 @@ html[data-tern-look]
 	animation: tern-came 1ms;
 }
 
+/* The rail's list ends where it is seen to end: a row on its way from further down, or a name it holds for the move, would
+ * count as more to scroll to, and the scroll area, which measures itself as a move starts, would go on saying so. */
+html[data-tern-look] aside[data-coding-sidebar] [data-coding-rail-scroll] > * {
+	min-block-size: 100%;
+	overflow: clip;
+}
+
 /* The words of rows that went, fading out where they stood (leaving-words.ts). */
 html[data-tern-look] [data-tern-leaving] {
 	position: fixed;

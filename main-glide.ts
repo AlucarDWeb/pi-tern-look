@@ -2,18 +2,20 @@
 // in is marked as coming (motion.css fades it in; its pane stays where it was), and the shown tab's pill (tern.css) glides
 // from where the last one was. Nothing here watches a conversation, only what the main area itself holds and its tabs.
 
-import { type Box, CAME, GLIDE, Moves, mayMove } from "./glide.ts";
+import { between, CAME, GLIDE, leftOf, Moves, mayMove } from "./glide.ts";
 
 /** On a screen that took another's place, for motion.css: "loaded" had its conversation at once, "loading" waits for it. */
 const COMES = "data-tern-comes";
 /** What motion.css then runs. */
 const COMING = ["tern-come", "tern-wait"];
 
+type Pill = { readonly left: number; readonly width: number };
+
 /** Moves what `main` shows until the returned function is called. */
 export function glideMain(main: HTMLElement): () => void {
 	const moves = new Moves();
-	/** Each group's pill, by the group's name: every session starts with the same one. */
-	const pills = new Map<string, Box>();
+	/** Each group's pill, by the group's name (every session starts with the same one), and the way it came. */
+	const pills = new Map<string, { readonly from: Pill; readonly to: Pill; readonly move?: Animation }>();
 	const watched = new WeakSet<Element>();
 	const landed = location.pathname;
 	let left = false;
@@ -22,23 +24,25 @@ export function glideMain(main: HTMLElement): () => void {
 		const tab = band.querySelector<HTMLElement>("[data-pane-tab][data-active]");
 		const group = band.closest<HTMLElement>("[data-pane-group]")?.dataset.paneGroup;
 		if (tab === null || group === undefined) return;
-		const from = pills.get(group);
+		const last = pills.get(group);
 		// By the layout, which no move of the band or of the pill changes.
-		const to = { left: tab.offsetLeft, top: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight };
-		pills.set(group, to);
-		if (from === undefined || !mayMove() || (from.left === to.left && from.width === to.width)) return;
+		const to = { left: tab.offsetLeft, width: tab.offsetWidth };
+		if (last?.to.left === to.left && last.to.width === to.width) return;
+		// From where it is seen, perhaps still on its way to the tab before.
+		const left = leftOf(last?.move);
+		const from = last && {
+			left: between(last.from.left, last.to.left, left),
+			width: between(last.from.width, last.to.width, left),
+		};
+		last?.move?.cancel();
+		pills.set(group, { from: to, to });
+		if (from === undefined || !mayMove()) return;
 		const start = from.left - to.left;
-		moves.play(
-			tab,
-			[
-				{ left: `${start}px`, right: `${to.width - from.width - start}px` },
-				{ left: "0px", right: "0px" },
-			],
-			{
-				...GLIDE,
-				pseudoElement: "::before",
-			},
-		);
+		const frames = [
+			{ left: `${start}px`, right: `${to.width - from.width - start}px` },
+			{ left: "0px", right: "0px" },
+		];
+		pills.set(group, { from, to, move: moves.play(tab, frames, { ...GLIDE, pseudoElement: "::before" }) });
 	};
 	const tabs = new MutationObserver((records) => {
 		for (const band of new Set(records.map(({ target }) => (target as Element).closest("[data-pane-tabs]"))))

@@ -3,7 +3,7 @@
 // are read after a change, before it is painted), rows that come fade in, those that go leave their words fading
 // (leaving-words.ts), and the shown session's mark (tern.css) glides from the row it was on.
 
-import { downOf, GLIDE, Moves, mayMove, shows, startOf } from "./glide.ts";
+import { downOf, GLIDE, leftOf, Moves, mayMove, seenTop, shows, startOf } from "./glide.ts";
 import { LeavingWords, type Left, wordsOf } from "./leaving-words.ts";
 import { RailEdge } from "./rail-edge.ts";
 
@@ -25,9 +25,14 @@ const QUIET = 500;
 const FADE = [{ opacity: 0 }, { opacity: 1 }];
 const ENTER = { duration: 180, delay: 30, easing: "ease-out" } as const;
 
-/** Where a part stands, as laid out: a move it is in the middle of is told apart, as `ahead`. */
-type Place = Left & { readonly element: HTMLElement; readonly ahead: number };
+/**
+ * Where a part stands, as laid out: a move it is in the middle of is told apart, as `ahead`. One in the list scrolls, the
+ * foot's buttons don't.
+ */
+type Place = Left & { readonly element: HTMLElement; readonly ahead: number; readonly scrolls: boolean };
 type Places = Map<Element | string, Place>;
+/** The mark's way to its row: how far below it started, and the moves of its parts. */
+type Marking = { readonly by: number; readonly moves: readonly Animation[] };
 
 /** Moves `rail` (the desktop's sidebar, or a phone's drawer) until the returned function is called. */
 export function glideRail(rail: HTMLElement): () => void {
@@ -37,6 +42,7 @@ export function glideRail(rail: HTMLElement): () => void {
 	const scroller = rail.querySelector<HTMLElement>("[data-coding-rail-scroll]");
 	let places: Places = new Map();
 	let marked: HTMLElement | undefined;
+	let marking: Marking | undefined;
 	let compact = rail.hasAttribute("data-collapsed");
 	let scrolled = scroller?.scrollTop ?? 0;
 	let placedAt = scrolled;
@@ -54,8 +60,11 @@ export function glideRail(rail: HTMLElement): () => void {
 			const ahead = gliding.has(element) ? downOf(getComputedStyle(element).translate) : 0;
 			// In the compact rail the only words are the names under the pointer.
 			const words = compact ? [] : wordsOf(element, left, top);
-			places.set(nameOf(element), { element, ahead, words, left, top: top - ahead, width, height });
+			const scrolls = scroller?.contains(element) ?? false;
+			places.set(nameOf(element), { element, ahead, scrolls, words, left, top: top - ahead, width, height });
 		}
+		// Asked, not the last scroll heard of: a list that got shorter may just have been scrolled up by it.
+		scrolled = scroller?.scrollTop ?? 0;
 		placedAt = scrolled;
 		room = window.innerWidth;
 		marked = markedRow(rail);
@@ -82,20 +91,21 @@ export function glideRail(rail: HTMLElement): () => void {
 		}
 		const resized = room !== window.innerWidth;
 		if (turned && may && !resized) edge.turn(compact);
-		const before = places;
+		const before: Places = new Map();
+		for (const [name, place] of places) before.set(name, { ...place, top: seenTop(place, placedAt, scrolled) });
 		const markedBefore = marked;
-		const since = scrolled - placedAt;
 		read();
 		// Not with the window's size, nor a phone's drawer that was closed.
 		if (!may || resized || before.size === 0) return;
 		const view = rail.getBoundingClientRect();
-		// Where the mark is seen now, its row and itself perhaps on their way.
+		// Where the mark is seen now, its row and itself perhaps on their way. The mark's own way is told by its move: the
+		// row it was on has none any more.
 		const row = markedBefore && before.get(markedBefore);
-		const markFrom = row && row.top - since + (places.get(row.element)?.ahead ?? 0) + markAhead(row.element);
+		const markAhead = marking ? marking.by * leftOf(marking.moves[0]) : 0;
+		const markFrom = row && row.top + (places.get(row.element)?.ahead ?? 0) + markAhead;
 		const gone: Place[] = [];
 		const come = new Set(places.keys());
-		for (const [name, place] of before) {
-			const old = { ...place, top: place.top - since };
+		for (const [name, old] of before) {
 			const now = places.get(name);
 			// The foot's buttons stand in a row or in a column: across each other they would only be in the way.
 			const stays = now !== undefined && !(turned && now.width === old.width && now.left !== old.left);
@@ -135,7 +145,8 @@ export function glideRail(rail: HTMLElement): () => void {
 				markFrom !== undefined &&
 				markFrom + now.height > view.top &&
 				markFrom < view.bottom;
-			moveMark(now.element, seen ? markFrom - now.top - now.ahead : undefined, moves);
+			for (const move of marking?.moves ?? []) move.cancel();
+			marking = moveMark(now.element, seen ? markFrom - now.top - now.ahead : undefined, moves);
 		}
 	};
 
@@ -190,22 +201,14 @@ function markedRow(rail: HTMLElement): HTMLElement | undefined {
 	return undefined;
 }
 
-/** How far the mark still is from its row. */
-function markAhead(row: HTMLElement): number {
-	return downOf(getComputedStyle(row, "::before").translate);
-}
-
 /** Something on its way from `by` pixels below its place. */
 function from(by: number): Keyframe[] {
 	return [{ translate: `0px ${by}px` }, { translate: "0px 0px" }];
 }
 
 /** The mark (the row's fill, and its stretch of the project's line) comes from `by` pixels below, or fades in. */
-function moveMark(row: HTMLElement, by: number | undefined, moves: Moves): void {
-	for (const part of [row, row.parentElement])
-		if (part)
-			moves.play(part, by === undefined ? FADE : from(by), {
-				...(by === undefined ? ENTER : GLIDE),
-				pseudoElement: "::before",
-			});
+function moveMark(row: HTMLElement, by: number | undefined, moves: Moves): Marking {
+	const [frames, how] = by === undefined ? [FADE, ENTER] : [from(by), GLIDE];
+	const parts = [row, row.parentElement].filter((part) => part !== null);
+	return { by: by ?? 0, moves: parts.map((part) => moves.play(part, frames, { ...how, pseudoElement: "::before" })) };
 }

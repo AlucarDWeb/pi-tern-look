@@ -37,6 +37,21 @@ export function startOf(from: Box, to: Box, view: { readonly top: number; readon
 	return Math.max(-tall, Math.min(tall, from.top + from.height / 2 - (to.top + to.height / 2)));
 }
 
+/** Where a part was last seen, read when its list was scrolled to `read` and seen at `scrolled`; what is not in the list stays. */
+export function seenTop(part: Box & { readonly scrolls: boolean }, read: number, scrolled: number): number {
+	return part.scrolls ? part.top - (scrolled - read) : part.top;
+}
+
+/** What is left of a move: 1 at its start, 0 once it is over, or where there is none. */
+export function leftOf(move: Animation | undefined): number {
+	return 1 - (move?.effect?.getComputedTiming().progress ?? 1);
+}
+
+/** The way from `from` to `to` with this much of it `left`. */
+export function between(from: number, to: number, left: number): number {
+	return to + (from - to) * left;
+}
+
 /**
  * How far right of its place in a main area `room` wide the point `fromEnd` pixels from its end lies once the rail takes
  * `taken` of that room: all of it at the start, none at the end, in between its share, as split panes share it.
