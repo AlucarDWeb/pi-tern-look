@@ -1,0 +1,135 @@
+/* The rail made compact: Pi Roam keeps its list mounted there but hidden, New, Search and the foot being all it shows.
+ * Here that list shows its places alone, each its icon in the foot's column, its name beside it under the pointer or
+ * the keyboard's focus. A press opens the place and a right press its menu, as in the full rail.
+ *
+ * The rest of the list stays in the page, not drawn: from it a project's blob knows that a session of its own works
+ * (motion.css) or is on screen (tern.css). */
+
+html[data-tern-look] [data-coding-sidebar][data-collapsed] {
+	/* The names lie over the pane, which comes after the rail. */
+	z-index: 1;
+}
+
+html[data-tern-look] [data-coding-sidebar][data-collapsed] > :has([data-coding-rail-scroll]) {
+	/* As wide as the foot makes the rail, whatever the list holds. */
+	contain: inline-size;
+	content-visibility: visible;
+}
+
+/* New and Search (they stand above), pins, sessions, things, notes and the Archive. */
+html[data-tern-look] [data-coding-sidebar][data-collapsed]
+	:is(
+		[data-coding-rail-actions],
+		[data-coding-section]:not([data-coding-section="pi.coding.places"]),
+		[data-coding-places] > :not([data-coding-level]),
+		[data-coding-level] > :not(ul),
+		[data-coding-level] > ul > :not([data-coding-item-of="place"]),
+		[data-coding-item-of="place"] > :not(:first-child) > :not([data-coding-level])
+	) {
+	display: none;
+}
+
+/* ── A place's row ───────────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-item-of="place"] > :first-child {
+	display: flex;
+	justify-content: center;
+	gap: 0;
+	min-block-size: 32px;
+	padding-inline: 0;
+	border-radius: var(--tern-r-control);
+}
+
+/* The place the person is in, itself or a session of its own; not the places around it. */
+html[data-tern-look] [data-coding-sidebar][data-collapsed]
+	[data-coding-item-of="place"]:has([data-active]):not(:has([data-coding-item-of="place"] [data-active]))
+	> :first-child {
+	background: color-mix(in srgb, var(--tern-row) 18%, transparent);
+}
+
+/* The row's end (its access, its menu's button), the app it opens in, and the line its sessions hang from. */
+html[data-tern-look] [data-coding-sidebar][data-collapsed]
+	[data-coding-item-of="place"]
+	> div:first-child
+	> span:last-child,
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-opens-in],
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-item] > div:not(:first-child)::before {
+	display: none;
+}
+
+/* A fold has nothing to show here: its button is out for the pointer and the keyboard, and its icon stays. */
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-fold] {
+	visibility: hidden;
+	pointer-events: none;
+}
+
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-fold] > :not([aria-hidden]) {
+	display: inline-flex;
+	visibility: visible;
+}
+
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-fold] > [aria-hidden] {
+	display: none;
+}
+
+/* ── Its name ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The link is the whole row, its label at the row's end: there the name stands. */
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-item-of="place"] > :first-child > a {
+	position: absolute;
+	inset: 0;
+	justify-content: flex-end;
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+html[data-tern-look] [data-coding-sidebar][data-collapsed] a > :has(> [data-coding-row-name]) {
+	display: block;
+	flex: none;
+	inline-size: 0;
+	overflow: visible;
+}
+
+/* Fixed, or the rail's scroller would cut it; a fixed box doesn't move with the list, so it is put back by what the list
+ * is scrolled (rail-compact.ts). */
+html[data-tern-look] [data-coding-sidebar][data-collapsed]
+	:is([data-coding-row-name], [data-coding-inert] > :last-child, div:has(> [data-coding-rename])) {
+	position: fixed;
+	max-inline-size: 20rem;
+	margin-inline-start: 16px;
+	padding: 4px 9px;
+	border-radius: var(--tern-r-control);
+	background: var(--tern-glass);
+	-webkit-backdrop-filter: var(--tern-glass-filter);
+	backdrop-filter: var(--tern-glass-filter);
+	box-shadow: var(--tern-pop-shadow);
+	color: var(--tern-ink);
+	font: 500 0.75rem / 1.4 var(--semantic-font-family-ui);
+	opacity: 0;
+	pointer-events: none;
+	transform: translateY(calc(-50% - var(--tern-rail-scrolled, 0px)));
+}
+
+html[data-tern-look]
+	[data-coding-sidebar][data-collapsed]
+	[data-coding-item-of="place"]
+	> :is(:hover, :has(:focus-visible)):first-child:not([data-popup-open])
+	[data-coding-row-name],
+html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-inert]:hover > :last-child {
+	opacity: 1;
+	transition: opacity 0.1s var(--tern-ease) 0.15s;
+}
+
+/* The field of a rename, from the row's menu, in the name's place. It is centred on its row, so its margin is its own
+ * width and twice the way from the row's middle. */
+html[data-tern-look] [data-coding-sidebar][data-collapsed]
+	[data-coding-item-of="place"]
+	> :first-child
+	> div:has(> [data-coding-rename]) {
+	--tern-field: 16rem;
+	inline-size: var(--tern-field);
+	margin-inline-start: calc(var(--tern-field) + 76px);
+	opacity: 1;
+	pointer-events: auto;
+	transform: translateY(calc(-1 * var(--tern-rail-scrolled, 0px)));
+}

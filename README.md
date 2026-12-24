@@ -70,6 +70,9 @@ In the coding app's rail each project is a small blob with two eyes, in the mann
 theme's six hues: the one the fewest others have when this browser first shows it, kept in the browser's storage, so
 another device may give it another.
 
+Made compact, Pi Roam's rail only hides its list; `rail-compact.css` shows the blobs of that list again, and
+`rail-compact.ts` keeps their names beside them as it scrolls.
+
 A conversation's looks are in `output.css`: by `data-transcript-answer` (`note` on the way, `final`), the activity and
 step rows, and the thinking. Their colors are the ones Tern gives an agent's chat (`--omp-mdHeading`, …).
 

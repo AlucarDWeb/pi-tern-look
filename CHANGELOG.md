@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Added
+
+- The compact sidebar keeps its projects: each is its blob, with its name beside it under the pointer. A click opens the
+  project, a right click its menu.
+
 ## [0.1.0]
 
 First version.
