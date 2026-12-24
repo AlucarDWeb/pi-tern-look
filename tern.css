@@ -72,6 +72,10 @@ html[data-tern-look] {
 	--tern-hue-6: var(--semantic-color-text-message-sender-6);
 
 	--tern-gap: 6px;
+	/* A conversation's column at its widest, its prose's lines in it, and the room above and below what is read. */
+	--tern-column: 108rem;
+	--tern-measure: 64rem;
+	--tern-room: 8px;
 	--tern-r-row: 6px;
 	--tern-r-control: 8px;
 	--tern-r-card: 12px;
@@ -697,6 +701,18 @@ html[data-tern-look] [class*="composer-module_inputGroup"]:hover:not([data-disab
 
 html[data-tern-look] [class*="composer-module_inputGroup"]:focus-within {
 	border-color: var(--tern-line-3);
+}
+
+/* Between the text and the buttons' icons, little more than the room the buttons have inside. */
+@media (width >= 48rem) {
+	html[data-tern-look] [class*="composer-module_inputGroup"] {
+		gap: 0;
+	}
+
+	html[data-tern-look] [class*="composer-module_prompt"] {
+		min-block-size: 0;
+		padding-block-end: 2px;
+	}
 }
 
 /* ── What a conversation holds ───────────────────────────────────────────────────────────────────────────────────── */
