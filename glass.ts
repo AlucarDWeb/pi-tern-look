@@ -20,7 +20,7 @@ const OWN: Readonly<Record<Through, Readonly<Record<Scheme, { readonly page: num
 
 /** The contrast kept on the frame for the ink and for quiet text. More lets more through than Like Tern, so less. */
 export const READS: Readonly<Record<Through, { readonly ink: number; readonly quiet: number }>> = {
-	glass: { ink: 5.15, quiet: 4.6 },
+	glass: { ink: 5.15, quiet: 4.65 },
 	clear: { ink: 3.8, quiet: 3.4 },
 };
 

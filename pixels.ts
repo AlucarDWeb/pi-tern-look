@@ -2,7 +2,7 @@
 // and how dark that PNG goes.
 
 import { crc32, deflateSync, inflateSync } from "node:zlib";
-import { greysAt, luminance, type Reach } from "./contrast.ts";
+import { greyOf, greyOver, luminance, type Reach, weighed } from "./contrast.ts";
 
 /** A picture: three bytes a pixel (red, green, blue), rows from the top, no padding. */
 export type Pixels = { readonly width: number; readonly height: number; readonly data: Uint8Array };
@@ -90,24 +90,27 @@ export function png({ width, height, data }: Pixels): Uint8Array {
 	]);
 }
 
-/** The reach of a picture `png` wrote. */
+/**
+ * The reach of a picture `png` wrote. The page mixes the frame's colour in by the bytes, and light grows faster than they
+ * do: a coloured pixel mixes darker than the grey as light as it is, so the darkest is told by its bytes.
+ */
 export function reach(file: Uint8Array): Reach {
 	const bytes = Buffer.from(file.buffer, file.byteOffset, file.byteLength);
 	// The signature and IHDR are 33 bytes, and all the pixels are in the one IDAT after them.
 	const line = bytes.readUInt32BE(16) * 3 + 1;
 	const rows = inflateSync(bytes.subarray(41, 41 + bytes.readUInt32BE(33)));
 	let lightest = 0;
-	let darkest = 1;
+	let darkest = 255;
 	for (let row = 0; row < rows.length; row += line) {
 		const pixel: [number, number, number] = [0, 0, 0];
 		for (let at = row + 1; at < row + line; at += 3) {
 			for (const channel of [0, 1, 2] as const) pixel[channel] = (pixel[channel] + (rows[at + channel] ?? 0)) & 255;
-			const light = luminance(...pixel);
-			lightest = Math.max(lightest, light);
-			darkest = Math.min(darkest, light);
+			lightest = Math.max(lightest, luminance(...pixel));
+			darkest = Math.min(darkest, weighed(...pixel));
 		}
 	}
-	return { light: greysAt(lightest).over, dark: greysAt(darkest).under };
+	// The weights add up to a hair less than 1.
+	return { light: greyOver(lightest), dark: greyOf(Math.floor(darkest + 1e-6)) };
 }
 
 function chunk(type: string, body: Buffer): Buffer {

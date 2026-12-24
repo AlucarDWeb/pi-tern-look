@@ -1,6 +1,9 @@
 // How well a colour reads on another: what the see-through window (glass.ts) keeps for its text, and the tests check.
 
-/** How far a picture goes each way: a grey as light as its lightest pixel, and one as dark as its darkest. */
+/**
+ * How far a picture goes each way, as greys that stand for its pixels under some of the frame's colour (`reach` in
+ * pixels.ts): one for the lightest, one for the darkest.
+ */
 export type Reach = { readonly light: string; readonly dark: string };
 
 /** A colour's red, green and blue, as bytes. */
@@ -23,17 +26,24 @@ const LINEAR = Array.from({ length: 256 }, (_value, byte) =>
 	byte / 255 <= 0.04045 ? byte / 255 / 12.92 : ((byte / 255 + 0.055) / 1.055) ** 2.4,
 );
 
-/** WCAG's relative luminance of a colour, its channels as bytes. */
-export function luminance(red: number, green: number, blue: number): number {
-	return 0.2126 * (LINEAR[red] ?? 0) + 0.7152 * (LINEAR[green] ?? 0) + 0.0722 * (LINEAR[blue] ?? 0);
+/** A colour's channels as one number, each for its part in how light it looks. */
+export function weighed(red: number, green: number, blue: number): number {
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-/** The greys next to a luminance: the first at least as light, and the last at most as light. */
-export function greysAt(light: number): { readonly over: string; readonly under: string } {
-	const over = LINEAR.findIndex((value) => value >= light);
-	const under = LINEAR.findLastIndex((value) => value <= light);
-	const grey = (byte: number) => hex([byte, byte, byte]);
-	return { over: grey(over < 0 ? 255 : over), under: grey(Math.max(0, under)) };
+/** WCAG's relative luminance of a colour, its channels as bytes. */
+export function luminance(red: number, green: number, blue: number): number {
+	return weighed(LINEAR[red] ?? 0, LINEAR[green] ?? 0, LINEAR[blue] ?? 0);
+}
+
+export function greyOf(byte: number): string {
+	return hex([byte, byte, byte]);
+}
+
+/** The first grey at least as light as a luminance. */
+export function greyOver(light: number): string {
+	const byte = LINEAR.findIndex((value) => value >= light);
+	return greyOf(byte < 0 ? 255 : byte);
 }
 
 /** The WCAG contrast of two colours. */

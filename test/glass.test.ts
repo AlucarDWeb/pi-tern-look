@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { contrast, mixed } from "../contrast.ts";
 import { paletteOf, type Shares, sharesOf, sharesOver } from "../glass.ts";
 import { HUES, huesOf } from "../hues.ts";
+import { png, reach } from "../pixels.ts";
 import { type Scheme, THEMES } from "../theme.ts";
 import { COLORS, type TernTheme } from "../themes.ts";
 
@@ -13,12 +14,40 @@ const css = (name: string) => readFileSync(new URL(`../${name}.css`, import.meta
 const TAB = Number(/min\(100%, ([\d.]+) \* var\(--tern-under-share-dark/.exec(css("glass"))?.[1]);
 assert.ok(TAB > 0, "glass.css says how much of the frame is under the tab");
 
-/** The desktop hardest for a scheme's text, and the kindest. */
+/** The grey desktop hardest for a scheme's text, and the kindest. */
 const HARDEST = { dark: "#ffffff", light: "#000000" } as const;
 const KINDEST = { dark: "#000000", light: "#ffffff" } as const;
 
+/** Colours all over, and two dark reds. */
+const COLOURS = [0, 85, 170, 255]
+	.flatMap((red, _at, steps) => steps.flatMap((green) => steps.map((blue) => [red, green, blue])))
+	.concat([
+		[160, 24, 24],
+		[122, 16, 48],
+	]);
+
+/** Desktops of one colour, and of two far apart: the colours in them, and how far each desktop goes. */
+const DESKTOPS = COLOURS.flatMap((colour, at) => {
+	const other = COLOURS[(at + 29) % COLOURS.length] ?? colour;
+	return [[colour], [colour, other]].map((pixels) => ({
+		colours: pixels.map((pixel) => `#${Buffer.from(pixel).toString("hex")}`),
+		...reach(png({ width: pixels.length, height: 1, data: Uint8Array.from(pixels.flat()) })),
+	}));
+});
+
+/** The hues a row may have. */
+function rowsOf(theme: TernTheme): string[] {
+	return [...huesOf(theme, HUES), theme.colors[COLORS.indexOf("accent")] ?? ""];
+}
+
 /** Everything read on the frame over `desktop`, and how well. */
-function reads(scheme: Scheme, theme: TernTheme, shares: Shares, desktop: string): Record<string, number> {
+function reads(
+	scheme: Scheme,
+	theme: TernTheme,
+	shares: Shares,
+	desktop: string,
+	hues = rowsOf(theme),
+): Record<string, number> {
 	const { frame, ink, quiet } = paletteOf(theme);
 	const behind = mixed(frame, desktop, shares.page / 100);
 	const under = mixed(frame, behind, shares.under / 100);
@@ -26,7 +55,6 @@ function reads(scheme: Scheme, theme: TernTheme, shares: Shares, desktop: string
 	// tern.css's tints: the tab on screen stands on `--tern-selected`, the row on 14% of its hue, a hovered one on 6% ink.
 	const plate = mixed(frame, behind, Math.min(1, (TAB * shares.under) / 100));
 	const tab = scheme === "dark" ? mixed(ink, plate, 0.1) : "#ffffff";
-	const hues = [...huesOf(theme, HUES), theme.colors[COLORS.indexOf("accent")] ?? ""];
 	return {
 		ink: contrast(ink, behind),
 		"quiet text": contrast(quieter, behind),
@@ -36,17 +64,26 @@ function reads(scheme: Scheme, theme: TernTheme, shares: Shares, desktop: string
 	};
 }
 
-test("text on the frame reads in every theme, over a white desktop in the dark and a black one in the light", () => {
+test("text on the frame reads in every theme, over a desktop of any colour", () => {
 	for (const [through, least] of [
 		["glass", 4.5],
 		["clear", 3],
 	] as const)
 		for (const scheme of ["dark", "light"] as const)
 			for (const theme of THEMES[scheme]) {
-				const desktop = HARDEST[scheme];
-				const shares = sharesOver(through, scheme, paletteOf(theme), desktop);
-				for (const [text, read] of Object.entries(reads(scheme, theme, shares, desktop)))
-					assert.ok(read >= least, `${theme.id}, ${through}: ${text} reads ${read.toFixed(2)}`);
+				const hues = rowsOf(theme);
+				const known = new Map<string, Shares>();
+				for (const { colours, light, dark } of DESKTOPS) {
+					const grey = scheme === "dark" ? light : dark;
+					const shares = known.get(grey) ?? sharesOver(through, scheme, paletteOf(theme), grey);
+					known.set(grey, shares);
+					for (const colour of colours)
+						for (const [text, read] of Object.entries(reads(scheme, theme, shares, colour, hues)))
+							if (!(read >= least))
+								assert.fail(
+									`${theme.id}, ${through}, ${colours}: ${text} reads ${read.toFixed(2)} on ${colour}`,
+								);
+				}
 			}
 });
 

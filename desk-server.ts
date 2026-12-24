@@ -11,6 +11,16 @@ import { Wallpaper } from "./wallpaper.ts";
 /** Where there is no picture. */
 const NONE = { picture: "", light: "", dark: "" };
 
+/** What the page draws `image` from; a picture that can't be read, a damaged one kept from before, is none. */
+export function drawnFrom(image: Uint8Array | undefined): typeof NONE {
+	if (image === undefined) return NONE;
+	try {
+		return { picture: `data:image/png;base64,${Buffer.from(image).toString("base64")}`, ...reach(image) };
+	} catch {
+		return NONE;
+	}
+}
+
 export function serveDesk(host: FacetHost<PiRoamPrincipal>): void {
 	let wallpaper: Wallpaper | undefined;
 	host.serve(
@@ -23,12 +33,7 @@ export function serveDesk(host: FacetHost<PiRoamPrincipal>): void {
 			const drawn = self.writable(NONE);
 			const mac = self.writable(process.platform === "darwin");
 			const read = async () => {
-				const image = await desktop.current();
-				drawn.set(
-					image === undefined
-						? NONE
-						: { picture: `data:image/png;base64,${Buffer.from(image).toString("base64")}`, ...reach(image) },
-				);
+				drawn.set(drawnFrom(await desktop.current()));
 			};
 			self.open(read, () => {});
 			return {
