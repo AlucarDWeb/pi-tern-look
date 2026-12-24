@@ -72,9 +72,8 @@ html[data-tern-look] {
 	--tern-hue-6: var(--semantic-color-text-message-sender-6);
 
 	--tern-gap: 6px;
-	/* A conversation's column at its widest, its prose's lines in it, and the room above and below what is read. */
+	/* A conversation's column at its widest, and the room above and below what is read. */
 	--tern-column: 108rem;
-	--tern-measure: 64rem;
 	--tern-room: 8px;
 	--tern-r-row: 6px;
 	--tern-r-control: 8px;

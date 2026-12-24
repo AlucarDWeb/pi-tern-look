@@ -33,10 +33,10 @@ html[data-tern-look] {
 		max-inline-size: calc(var(--tern-column) + 2 * var(--transcript-column-padding));
 	}
 
-	/* The line at a conversation's start, and a gap's, centre their words in themselves: as wide as the column, or a
-	 * paragraph's cap, narrower than it, would leave them left of its middle. */
-	html[data-tern-look] :is([data-transcript-edge], [data-transcript-gap]) {
-		max-inline-size: none;
+	/* Elanor stops every paragraph at 832px. Here text goes as far as tool rows, code and tables do, and a line that
+	 * centres its words in itself (the conversation's start, a gap) keeps them in the column's middle. */
+	html[data-tern-look] :is([class*="_column_column"], [data-transcript-steps]) {
+		--semantic-dimension-size-max-width-text: none;
 	}
 
 	/* A run's lines (its steps, its thoughts, Working…) one against the other: each is a target 40px tall with a fill of
@@ -84,19 +84,27 @@ html[data-tern-look] [data-transcript-user="own"] [class*="message-module_bubble
 	color: var(--tern-strong);
 }
 
+/* ── Another agent's message ─────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Output to read, as an answer is: as wide as one. A person's and a plugin's keep Pi Roam's bubble. */
+@media (width >= 48rem) {
+	html[data-tern-look] :is([data-transcript-user="subagent"], [data-transcript-user="agent"]) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	html[data-tern-look]
+		:is([data-transcript-user="subagent"], [data-transcript-user="agent"])
+		> [class*="message-module_bubble"] {
+		max-inline-size: none;
+	}
+}
+
 /* ── The answer ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 @media (width >= 48rem) {
 	html[data-tern-look] :where([data-transcript-answer]) {
 		--semantic-typography-prose-primary-font-size: 0.9375rem;
 		--semantic-typography-prose-primary-line-height: 1.65;
-	}
-
-	/* Long lines, but not the widest column's; code and tables take all of it. A compaction's summary and a handoff's
-	 * note, open in their tab, too. */
-	html[data-tern-look] :is([data-transcript-markdown], [data-transcript-context])
-		:is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
-		max-inline-size: var(--tern-measure);
 	}
 }
 
@@ -284,7 +292,6 @@ html[data-tern-look]
 /* ── What it thinks ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 html[data-tern-look] :is([class*="rows_thinking"], [class*="steps_view_thought"]) {
-	max-inline-size: var(--tern-measure);
 	padding-inline-start: 0.875rem;
 	box-shadow: inset 2px 0 0 color-mix(in srgb, var(--tern-thinking) 40%, transparent);
 	color: var(--tern-thinking);

@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Changed
+
+- All the text of a conversation runs to the column's right edge, as tool rows, code and tables do: it stopped at 1024px.
+  Another agent's message is as wide as the column too. A person's message keeps its bubble, and a phone its layout.
+
 ## [0.1.7]
 
 ### Added
