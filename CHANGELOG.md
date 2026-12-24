@@ -1,3 +1,7 @@
+## [0.1.3]
+
+No change to the plugin itself: `AGENTS.md` says to clean up after a change.
+
 ## [0.1.2]
 
 No change to the plugin itself: `AGENTS.md` says how to develop it.
