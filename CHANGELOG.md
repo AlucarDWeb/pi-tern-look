@@ -6,7 +6,7 @@
   in longer lines. A new session's composer keeps its width.
 - Less empty room in a conversation: the agent's steps, notes and thoughts stand closer together, about half as far
   apart, and your message and the final answer keep more room around them. A note's rule is as tall as its text, and the
-  composer is lower. A phone keeps its spacing.
+  composer is less tall. A phone keeps its spacing.
 
 ## [0.1.3]
 
