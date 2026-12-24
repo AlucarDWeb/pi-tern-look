@@ -14,7 +14,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useLayoutEffect } from "react";
 import { type Dress, remember, undress, wear, wearRemembered } from "./apply.ts";
-import { useBackdrop, useDeskPlace } from "./backdrop.ts";
+import { useBackdrop, useDeskPlace, useNoDesktop } from "./backdrop.ts";
 import {
 	DarkTheme,
 	GLASSES,
@@ -86,6 +86,11 @@ export default defineFacet((_host, self) => {
 	});
 });
 
+/** Whether the choices let the desktop through; not until they are known. */
+function isThrough(look: LookValue | undefined, glass: GlassValue | undefined): boolean {
+	return look !== undefined && look !== "off" && glass !== undefined && glass !== "solid";
+}
+
 /** Wears the remembered dress until every choice is known, then the choices'. */
 export function LookHold() {
 	const look = useKnown(Look);
@@ -94,7 +99,7 @@ export function LookHold() {
 	const glass = useKnown(Glass);
 	const motion = useKnown(Motion);
 	const dressed = look !== undefined && look !== "off";
-	const through = dressed && glass !== undefined && glass !== "solid";
+	const through = isThrough(look, glass);
 	const picture = useBackdrop(through);
 	useLayoutEffect(() => {
 		// The picture too: until the server says which it is, the one remembered stays.
@@ -130,8 +135,14 @@ function LookPicker(named: PreferenceControlProps) {
 	return <Choice named={named} options={LOOKS} preference={Look} />;
 }
 
+/** Its line says why nothing shows through, where nothing can. */
 function GlassPicker(named: PreferenceControlProps) {
-	return <Choice named={named} options={GLASSES} preference={Glass} />;
+	const look = useKnown(Look);
+	const glass = useKnown(Glass);
+	const { t } = useMessages(messages);
+	const missing = useNoDesktop(isThrough(look, glass));
+	const description = missing === undefined ? named.description : t(missing);
+	return <Choice named={{ ...named, description }} options={GLASSES} preference={Glass} />;
 }
 
 function MotionPicker(named: PreferenceControlProps) {

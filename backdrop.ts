@@ -26,6 +26,18 @@ export function useBackdrop(on: boolean): string | null | undefined {
 	return picture === undefined ? undefined : picture === "" ? null : `url("${picture}")`;
 }
 
+const MISSING = ["picture", "mac"] as const;
+
+/**
+ * Why no desktop shows while `on`, as the message that says it; `undefined` while one does, until it is known, and for
+ * anyone but the owner, who is not told of the owner's desktop.
+ */
+export function useNoDesktop(on: boolean): "noDesktop" | "noMac" | undefined {
+	const hold = useHeld(Desk, on ? {} : undefined, MISSING);
+	if (hold.kind !== "ready" || hold.held.data.picture !== "") return undefined;
+	return hold.held.data.mac ? "noDesktop" : "noMac";
+}
+
 /** What tells where the window is. */
 const POINTED = ["pointermove", "pointerdown"] as const;
 
