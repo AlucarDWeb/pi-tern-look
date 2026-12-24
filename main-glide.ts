@@ -15,7 +15,10 @@ type Pill = { readonly left: number; readonly width: number };
 export function glideMain(main: HTMLElement): () => void {
 	const moves = new Moves();
 	/** Each group's pill, by the group's name (every session starts with the same one), and the way it came. */
-	const pills = new Map<string, { readonly from: Pill; readonly to: Pill; readonly move?: Animation }>();
+	const pills = new Map<
+		string,
+		{ readonly tab: Element; readonly from: Pill; readonly to: Pill; readonly move?: Animation }
+	>();
 	const watched = new WeakSet<Element>();
 	const landed = location.pathname;
 	let left = false;
@@ -25,24 +28,25 @@ export function glideMain(main: HTMLElement): () => void {
 		const group = band.closest<HTMLElement>("[data-pane-group]")?.dataset.paneGroup;
 		if (tab === null || group === undefined) return;
 		const last = pills.get(group);
-		// By the layout, which no move of the band or of the pill changes.
-		const to = { left: tab.offsetLeft, width: tab.offsetWidth };
-		if (last?.to.left === to.left && last.to.width === to.width) return;
-		// From where it is seen, perhaps still on its way to the tab before.
+		if (last?.tab === tab) return;
+		// From where it is seen, perhaps still on its way to the tab before, whose move ends before the tabs are read: see
+		// rail-glide.ts on the row a mark leaves.
 		const left = leftOf(last?.move);
+		last?.move?.cancel();
+		// By the layout, which no move of the band changes.
+		const to = { left: tab.offsetLeft, width: tab.offsetWidth };
 		const from = last && {
 			left: between(last.from.left, last.to.left, left),
 			width: between(last.from.width, last.to.width, left),
 		};
-		last?.move?.cancel();
-		pills.set(group, { from: to, to });
-		if (from === undefined || !mayMove()) return;
+		pills.set(group, { tab, from: to, to });
+		if (from === undefined || !mayMove() || (from.left === to.left && from.width === to.width)) return;
 		const start = from.left - to.left;
 		const frames = [
 			{ left: `${start}px`, right: `${to.width - from.width - start}px` },
 			{ left: "0px", right: "0px" },
 		];
-		pills.set(group, { from, to, move: moves.play(tab, frames, { ...GLIDE, pseudoElement: "::before" }) });
+		pills.set(group, { tab, from, to, move: moves.play(tab, frames, { ...GLIDE, pseudoElement: "::before" }) });
 	};
 	const tabs = new MutationObserver((records) => {
 		for (const band of new Set(records.map(({ target }) => (target as Element).closest("[data-pane-tabs]"))))

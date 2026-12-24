@@ -43,6 +43,8 @@ export function glideRail(rail: HTMLElement): () => void {
 	let places: Places = new Map();
 	let marked: HTMLElement | undefined;
 	let marking: Marking | undefined;
+	/** The fades of the projects' lines, since the rail last turned. */
+	const drawn: Animation[] = [];
 	let compact = rail.hasAttribute("data-collapsed");
 	let scrolled = scroller?.scrollTop ?? 0;
 	let placedAt = scrolled;
@@ -94,14 +96,18 @@ export function glideRail(rail: HTMLElement): () => void {
 		const before: Places = new Map();
 		for (const [name, place] of places) before.set(name, { ...place, top: seenTop(place, placedAt, scrolled) });
 		const markedBefore = marked;
+		// The row the mark leaves has no `::before` any more, but while one moves WebKit goes on laying it out, as a line of
+		// the row's grid: every row below would be read too low. So such moves end before the rows are read; where the mark
+		// stays on its row, it goes on.
+		const markAhead = marking ? marking.by * leftOf(marking.moves[0]) : 0;
+		if (markedRow(rail) !== markedBefore) for (const move of marking?.moves ?? []) move.cancel();
+		if (turned) for (const move of drawn.splice(0)) move.cancel();
 		read();
 		// Not with the window's size, nor a phone's drawer that was closed.
 		if (!may || resized || before.size === 0) return;
 		const view = rail.getBoundingClientRect();
-		// Where the mark is seen now, its row and itself perhaps on their way. The mark's own way is told by its move: the
-		// row it was on has none any more.
+		// Where the mark is seen now, its row and itself perhaps on their way.
 		const row = markedBefore && before.get(markedBefore);
-		const markAhead = marking ? marking.by * leftOf(marking.moves[0]) : 0;
 		const markFrom = row && row.top + (places.get(row.element)?.ahead ?? 0) + markAhead;
 		const gone: Place[] = [];
 		const come = new Set(places.keys());
@@ -134,7 +140,7 @@ export function glideRail(rail: HTMLElement): () => void {
 		// The line in a project's hue (tern.css), where all it holds came with it.
 		for (const line of lines)
 			if ([...line.querySelectorAll(ROWS)].every((row) => come.has(row)))
-				moves.play(line, FADE, { ...ENTER, pseudoElement: "::before" });
+				drawn.push(moves.play(line, FADE, { ...ENTER, pseudoElement: "::before" }));
 		const list = turned ? view : scroller?.getBoundingClientRect();
 		if (list) words?.show(gone, list, turned ? (width) => edge.over(width) : undefined);
 		const now = marked && places.get(marked);
@@ -145,7 +151,6 @@ export function glideRail(rail: HTMLElement): () => void {
 				markFrom !== undefined &&
 				markFrom + now.height > view.top &&
 				markFrom < view.bottom;
-			for (const move of marking?.moves ?? []) move.cancel();
 			marking = moveMark(now.element, seen ? markFrom - now.top - now.ahead : undefined, moves);
 		}
 	};
