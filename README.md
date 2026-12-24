@@ -19,7 +19,7 @@ a terminal:
 pi-roam plugin install git:github.com/AlucarDWeb/pi-tern-look
 ```
 
-`git:github.com/AlucarDWeb/pi-tern-look@v0.1.3` stays on that version. Reload the page if the look isn't there. To update
+`git:github.com/AlucarDWeb/pi-tern-look@v0.1.4` stays on that version. Reload the page if the look isn't there. To update
 or remove it:
 
 ```sh
