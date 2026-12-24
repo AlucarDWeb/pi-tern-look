@@ -1,6 +1,7 @@
-// A picture's pixels, for the blurred desktop: read from an uncompressed BMP, blurred, written as a PNG.
+// A picture's pixels, for the blurred desktop: read from an uncompressed BMP, blurred, written as a PNG; and how light
+// and how dark that PNG goes.
 
-import { crc32, deflateSync } from "node:zlib";
+import { crc32, deflateSync, inflateSync } from "node:zlib";
 
 /** A picture: three bytes a pixel (red, green, blue), rows from the top, no padding. */
 export type Pixels = { readonly width: number; readonly height: number; readonly data: Uint8Array };
@@ -86,6 +87,48 @@ export function png({ width, height, data }: Pixels): Uint8Array {
 		chunk("IDAT", deflateSync(rows)),
 		chunk("IEND", Buffer.alloc(0)),
 	]);
+}
+
+/**
+ * How far a picture goes each way, from 0 to 1: the grey as light as its lightest pixel, and how far from white the grey
+ * as dark as its darkest is. Never 0: glass.css divides by them.
+ */
+export type Reach = { readonly light: number; readonly dark: number };
+
+/** The reach of a picture `png` wrote. */
+export function reach(file: Uint8Array): Reach {
+	const bytes = Buffer.from(file.buffer, file.byteOffset, file.byteLength);
+	// The signature and IHDR are 33 bytes, and all the pixels are in the one IDAT after them.
+	const line = bytes.readUInt32BE(16) * 3 + 1;
+	const rows = inflateSync(bytes.subarray(41, 41 + bytes.readUInt32BE(33)));
+	let lightest = 0;
+	let darkest = 1;
+	for (let row = 0; row < rows.length; row += line) {
+		const pixel: [number, number, number] = [0, 0, 0];
+		for (let at = row + 1; at < row + line; at += 3) {
+			for (const channel of [0, 1, 2] as const) pixel[channel] = (pixel[channel] + (rows[at + channel] ?? 0)) & 255;
+			const light = luminance(...pixel);
+			lightest = Math.max(lightest, light);
+			darkest = Math.min(darkest, light);
+		}
+	}
+	const share = (value: number) => Math.max(0.01, Math.round(value * 100) / 100);
+	return { light: share(greyOf(lightest)), dark: share(1 - greyOf(darkest)) };
+}
+
+/** Each byte of a colour as light: sRGB undone. */
+const LINEAR = Float64Array.from({ length: 256 }, (_value, byte) =>
+	byte / 255 <= 0.04045 ? byte / 255 / 12.92 : ((byte / 255 + 0.055) / 1.055) ** 2.4,
+);
+
+/** WCAG's relative luminance of a colour, its channels as bytes. */
+export function luminance(red: number, green: number, blue: number): number {
+	return 0.2126 * (LINEAR[red] ?? 0) + 0.7152 * (LINEAR[green] ?? 0) + 0.0722 * (LINEAR[blue] ?? 0);
+}
+
+/** The grey of that luminance, from 0 to 1. */
+function greyOf(light: number): number {
+	return light <= 0.0031308 ? light * 12.92 : 1.055 * light ** (1 / 2.4) - 0.055;
 }
 
 function chunk(type: string, body: Buffer): Buffer {

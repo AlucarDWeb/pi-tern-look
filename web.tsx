@@ -117,7 +117,7 @@ export function LookHold() {
 		const dress: Dress =
 			glass === "solid" || picture === null
 				? { look, colors: theme }
-				: { look, colors: { ...theme, "--tern-backdrop": picture }, glass };
+				: { look, colors: { ...theme, ...picture }, glass };
 		wear(dress);
 		remember(dress);
 	}, [look, dark, light, glass, picture]);

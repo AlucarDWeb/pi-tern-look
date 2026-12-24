@@ -2,15 +2,18 @@
 // is behind the window. The page's own window is opaque in every host, so glass.css draws the desktop in the page.
 
 import { useAction, useHeld } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import { Desk } from "./desk.ts";
 
 const PLACE = ["--tern-desk-x", "--tern-desk-y", "--tern-desk-w", "--tern-desk-h"] as const;
 
-const PICTURE = ["picture"] as const;
+const PICTURE = ["picture", "light", "dark"] as const;
 
-/** The desktop's picture as a CSS value while `on`: `undefined` until it is known, `null` where there is none. */
-export function useBackdrop(on: boolean): string | null | undefined {
+/**
+ * What glass.css draws the desktop from while `on`, as `--tern-*` values: its picture, and how light and how dark it goes.
+ * `undefined` until they are known, `null` where there is no picture.
+ */
+export function useBackdrop(on: boolean): Readonly<Record<string, string>> | null | undefined {
 	const hold = useHeld(Desk, on ? {} : undefined, PICTURE);
 	const held = hold.kind === "ready" ? hold.held : undefined;
 	const { overlap } = useAction(held);
@@ -21,9 +24,13 @@ export function useBackdrop(on: boolean): string | null | undefined {
 		window.addEventListener("focus", look);
 		return () => window.removeEventListener("focus", look);
 	}, [held, overlap]);
-	if (!on || hold.kind === "unavailable") return null;
-	const picture = held?.data.picture;
-	return picture === undefined ? undefined : picture === "" ? null : `url("${picture}")`;
+	const { picture, light, dark } = held?.data ?? {};
+	const drawn = useMemo(() => {
+		if (picture === undefined) return undefined;
+		if (picture === "") return null;
+		return { "--tern-backdrop": `url("${picture}")`, "--tern-desk-light": `${light}`, "--tern-desk-dark": `${dark}` };
+	}, [picture, light, dark]);
+	return !on || hold.kind === "unavailable" ? null : drawn;
 }
 
 const MISSING = ["picture", "mac"] as const;

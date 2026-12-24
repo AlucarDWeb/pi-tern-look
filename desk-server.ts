@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { FacetHost, PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
 import { admitOwner, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { Desk } from "./desk.ts";
+import { reach } from "./pixels.ts";
 import { ternLookPlugin } from "./plugin.ts";
 import { Wallpaper } from "./wallpaper.ts";
 
@@ -16,15 +17,21 @@ export function serveDesk(host: FacetHost<PiRoamPrincipal>): void {
 			const { cacheDir } = self.registry(ServerRuntime).value;
 			wallpaper ??= new Wallpaper(join(cacheDir, `${ternLookPlugin.id("desktop")}.json`));
 			const desktop = wallpaper;
-			const picture = self.writable("");
+			const drawn = self.writable({ picture: "", light: 1, dark: 1 });
 			const mac = self.writable(process.platform === "darwin");
 			const read = async () => {
 				const image = await desktop.current();
-				picture.set(image === undefined ? "" : `data:image/png;base64,${Buffer.from(image).toString("base64")}`);
+				drawn.set(
+					image === undefined
+						? { picture: "", light: 1, dark: 1 }
+						: { picture: `data:image/png;base64,${Buffer.from(image).toString("base64")}`, ...reach(image) },
+				);
 			};
 			self.open(read, () => {});
 			return {
-				picture: self.derive([picture], ([shown]) => shown),
+				picture: self.derive([drawn], ([{ picture }]) => picture),
+				light: self.derive([drawn], ([{ light }]) => light),
+				dark: self.derive([drawn], ([{ dark }]) => dark),
 				mac: self.derive([mac], ([is]) => is),
 				look: async () => {
 					await read();

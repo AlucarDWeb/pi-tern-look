@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Changed
+
+- The sidebar and the top bar read well over any wallpaper. In the dark a light wallpaper is dimmed, and in the light a
+  dark one lightened, as much as their text needs; the names of the session and the tab on screen, and the times, are
+  stronger. A wallpaper as dark or as light as the page shows as it did.
+
 ## [0.1.5]
 
 ### Fixed

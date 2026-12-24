@@ -3,7 +3,10 @@
  * Tern's window lets the desktop through; Pi Roam's is opaque, so the page draws the desktop's picture itself
  * (backdrop.ts, wallpaper.ts), placed as the window lies on the screen. `data-tern-glass` is on `<html>` only while there
  * is a picture. The opacities are what Tern gives its page and panes at an Opacity of 60 (its default: "Like Tern") and
- * 35 ("More"): in the light 5% + 95% of it and 50% + 50% of it, in the dark 100% - 155% of what it lacks, and itself. */
+ * 35 ("More"): in the light 5% + 95% of it and 50% + 50% of it, in the dark 100% - 155% of what it lacks, and itself.
+ *
+ * That alone leaves the frame a mid tone, on which no text reads, over a light desktop in the dark and a dark one in the
+ * light: a veil over the picture (`--tern-veil`) takes it nearer the page. */
 
 @media (width >= 48rem) {
 	html[data-tern-look][data-tern-glass] {
@@ -12,9 +15,17 @@
 			color-mix(in srgb, var(--tern-frame) 62%, transparent),
 			color-mix(in srgb, var(--tern-frame) 38%, transparent)
 		);
+		/* The picture's lightest (in the light, its darkest) comes to this far from black (from white) under a veil of as
+		 * much black (white) as that takes, none where it is nearer. Text on the frame then reads 4.5:1 in every theme,
+		 * and 3:1 in "More". */
+		--tern-desk-reach: 0.36;
+		--tern-veil-light: max(0, 1 - var(--tern-desk-reach) / var(--tern-desk-dark, 1));
+		--tern-veil-dark: max(0, 1 - var(--tern-desk-reach) / var(--tern-desk-light, 1));
+		--tern-veil: light-dark(rgb(255 255 255 / var(--tern-veil-light)), rgb(0 0 0 / var(--tern-veil-dark)));
+		/* The panes lie over that veil too: they let more through under a thicker one, to look much as without it. */
 		--tern-pane-through: light-dark(
-			color-mix(in srgb, var(--tern-pane) 80%, transparent),
-			color-mix(in srgb, var(--tern-pane) 60%, transparent)
+			color-mix(in srgb, var(--tern-pane) calc(80% - 35% * var(--tern-veil-light)), transparent),
+			color-mix(in srgb, var(--tern-pane) calc(60% - 35% * var(--tern-veil-dark)), transparent)
 		);
 	}
 
@@ -37,6 +48,7 @@
 		z-index: -1;
 		inset: 0;
 		background:
+			linear-gradient(var(--tern-veil), var(--tern-veil)),
 			var(--tern-backdrop) var(--tern-desk-x, 0) var(--tern-desk-y, 0) / var(--tern-desk-w, 100vw)
 			var(--tern-desk-h, 100vh) no-repeat;
 		transition:
@@ -61,6 +73,28 @@
 		--tern-ink-3: var(--tern-ink-on-frame);
 		--semantic-color-text-secondary: var(--tern-ink-on-frame) !important;
 		--semantic-color-icon-secondary: var(--tern-ink-on-frame) !important;
+	}
+
+	/* The rail's quietest text is mixed toward the canvas: here toward itself. A rename's field is that canvas. */
+	html[data-tern-look][data-tern-glass] [data-coding-rail] {
+		--semantic-color-background-canvas: var(--tern-ink-on-frame) !important;
+	}
+
+	html[data-tern-look][data-tern-glass] [data-coding-rail] [data-coding-rename] {
+		--semantic-color-background-canvas: var(--tern-pane) !important;
+	}
+
+	/* On a tint of its own, quiet text is the ink. */
+	html[data-tern-look][data-tern-glass]
+	:is([data-coding-rail] [data-coding-item] > div:first-child:has([data-active]), [data-pane-tab][data-active]) {
+		--tern-ink-3: var(--tern-ink);
+		--semantic-color-text-secondary: var(--tern-ink) !important;
+		--semantic-color-icon-secondary: var(--tern-ink) !important;
+	}
+
+	/* The shown row: as much of its hue as on the solid frame, with some of the frame under it. */
+	html[data-tern-look][data-tern-glass] [data-coding-rail] [data-coding-item] > div:first-child:has([data-active]) {
+		background: color-mix(in srgb, color-mix(in srgb, var(--tern-row) 40%, var(--tern-frame)) 35%, transparent);
 	}
 
 	html[data-tern-look][data-tern-glass] [data-frame] > main:not(:has([data-coding-app])),
