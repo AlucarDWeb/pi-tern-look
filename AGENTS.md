@@ -20,8 +20,9 @@ Start a development subagent with the feature, how to tell it works, and this fi
 - leaves the version alone: step 6 sets it;
 - runs `npm run format`, `npm run check` and `npm test`. `check` needs the Node version in `package.json`'s `engines`;
 - tries a visual change in Chrome and in WebKit, which the Mac app uses, dark and light. It uses a separate Pi
-  (`pi-roam --dir <temporary folder> --port 0`), with the plugin copied into that folder's `plugins/` without
-  `node_modules`, and never the person's own Pi.
+  (`npx pi-roam --dir <temporary folder> --port 0`), with the plugin copied into that folder's `plugins/` without
+  `node_modules`, and never the person's own Pi. That Pi keeps running in the background: end with
+  `npx pi-roam stop --dir <temporary folder>` and delete the folder.
 
 ## 3. Output
 
