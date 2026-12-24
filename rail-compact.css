@@ -43,8 +43,14 @@ html[data-tern-look] [data-coding-sidebar][data-collapsed] [data-coding-item-of=
 /* The place the person is in, itself or a session of its own; not the places around it. */
 html[data-tern-look] [data-coding-sidebar][data-collapsed]
 	[data-coding-item-of="place"]:has([data-active]):not(:has([data-coding-item-of="place"] [data-active]))
-	> :first-child {
+	> :first-child::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
 	background: color-mix(in srgb, var(--tern-row) 18%, transparent);
+	pointer-events: none;
 }
 
 /* The row's end (its access, its menu's button), the app it opens in, and the line its sessions hang from. */

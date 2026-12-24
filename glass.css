@@ -84,13 +84,16 @@
 		--semantic-color-icon-secondary: var(--tern-ink) !important;
 	}
 
-	html[data-tern-look][data-tern-glass] [data-coding-rail] [data-coding-item] > div:first-child:has([data-active]) {
+	html[data-tern-look][data-tern-glass]
+		[data-coding-rail]
+		[data-coding-item]
+		> div:first-child:has([data-active])::before {
 		--tern-tint: color-mix(in srgb, var(--tern-row) 14%, transparent);
 		background: linear-gradient(var(--tern-tint), var(--tern-tint)), var(--tern-under-tint);
 	}
 
 	/* The tab's plate has no hue to show by, and would be lost with as much: more of the frame still. */
-	html[data-tern-look][data-tern-glass] [data-pane-tab][data-active] {
+	html[data-tern-look][data-tern-glass] [data-pane-tab][data-active]::before {
 		--tern-under-tint: light-dark(
 			color-mix(in srgb, var(--tern-frame) min(100%, 2.5 * var(--tern-under-share-light, 0%)), transparent),
 			color-mix(in srgb, var(--tern-frame) min(100%, 2.5 * var(--tern-under-share-dark, 0%)), transparent)

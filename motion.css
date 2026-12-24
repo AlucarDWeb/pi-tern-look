@@ -9,6 +9,29 @@ html[data-tern-look] {
 	--semantic-transition-fade-timing-function: var(--tern-ease);
 }
 
+/* Tells glides.ts that a part whose moves are a script's has come into the page; it draws nothing. */
+html[data-tern-look]
+:is([data-coding-sidebar], [data-coding-drawer-kept], [data-coding-app] > main, [data-coding-app] [data-pane-tabs]) {
+	animation: tern-came 1ms;
+}
+
+/* The rail's list ends where it is seen to end: a row on its way from further down, or a name it holds for the move, would
+ * count as more to scroll to, and the scroll area, which measures itself as a move starts, would go on saying so. */
+html[data-tern-look] aside[data-coding-sidebar] [data-coding-rail-scroll] > * {
+	min-block-size: 100%;
+	overflow: clip;
+}
+
+/* The words of rows that went, fading out where they stood (leaving-words.ts). */
+html[data-tern-look] [data-tern-leaving] {
+	position: fixed;
+	z-index: 1;
+	overflow: hidden;
+	color: var(--tern-ink-on-frame, var(--tern-ink-3));
+	font: var(--semantic-typography-ui-secondary);
+	pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	html[data-tern-look]
 		:is(
@@ -50,6 +73,19 @@ html[data-tern-look] {
 			filter 120ms var(--tern-ease);
 	}
 
+	/* What takes a screen's place in the main area. A conversation comes up over a pane that stays, its composer too if it
+	 * had to wait for it; its placeholder only where the wait is long enough to see. They stand at their start until
+	 * main-glide.ts, which marks what comes, lets them go. */
+	html[data-tern-look] [data-tern-comes]:not([data-coding-session]),
+	html[data-tern-look] [data-tern-comes] :is([data-transcript], [data-coding-view]),
+	html[data-tern-look] [data-tern-comes="loading"] [data-composer] {
+		animation: tern-come 0.18s var(--tern-ease) both paused;
+	}
+
+	html[data-tern-look] [data-tern-comes] [data-transcript-loading] {
+		animation: tern-wait 0.3s var(--tern-ease) both paused;
+	}
+
 	/* A session at work: light runs over its name, in the rail and on its tab. */
 	html[data-tern-look] [data-coding-item-of="session"]:has([data-session-mark="working"])
 		> div:first-child
@@ -86,6 +122,27 @@ html[data-tern-look] {
 @keyframes tern-face-in {
 	from {
 		opacity: 0.4;
+	}
+}
+
+@keyframes tern-came {
+	to {
+		--tern-came: 1;
+	}
+}
+
+@keyframes tern-come {
+	from {
+		opacity: 0.3;
+		translate: 0 6px;
+	}
+}
+
+/* Its wait is in here: an animation with a delay, paused, never says that it started. */
+@keyframes tern-wait {
+	0%,
+	20% {
+		opacity: 0;
 	}
 }
 

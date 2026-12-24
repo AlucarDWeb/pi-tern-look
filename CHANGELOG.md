@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Added
+
+- The page glides where it jumped: the sidebar to its compact form and back, with the panes beside it; a project's
+  sessions as it opens and closes; sessions that change places; the mark of the shown session, and the shown tab's pill.
+  The next session's conversation fades in over its pane. Reduce Motion stills all of it, unless Tern motion is Always.
+
 ## [0.1.6]
 
 ### Changed
