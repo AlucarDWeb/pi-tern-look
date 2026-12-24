@@ -1,8 +1,7 @@
-// The rail's moves. Pi Roam draws each change of it at once: a fold's rows, a session going up the list, the rail made
-// compact. Here its rows and buttons start from where they were and glide to where they now are (their places are read
-// after a change, before it is painted), rows that come fade in, those that go leave their words
-// fading (leaving-words.ts), and the shown
-// session's mark (tern.css) glides from the row it was on.
+// The rail's moves. Pi Roam draws each change of it at once: a fold's rows, a session going up the list, the rail
+// made compact. Here its rows and buttons start from where they were and glide to where they now are (their places
+// are read after a change, before it is painted), rows that come fade in, those that go leave their words fading
+// (leaving-words.ts), and the shown session's mark (tern.css) glides from the row it was on.
 
 import { downOf, GLIDE, Moves, mayMove, shows, startOf } from "./glide.ts";
 import { LeavingWords, type Left, wordsOf } from "./leaving-words.ts";

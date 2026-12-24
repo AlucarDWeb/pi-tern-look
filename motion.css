@@ -76,7 +76,7 @@ html[data-tern-look] [data-tern-leaving] {
 	}
 
 	html[data-tern-look] [data-tern-comes] [data-transcript-loading] {
-		animation: tern-wait 0.24s var(--tern-ease) 0.06s both paused;
+		animation: tern-wait 0.3s var(--tern-ease) both paused;
 	}
 
 	/* A session at work: light runs over its name, in the rail and on its tab. */
@@ -131,8 +131,10 @@ html[data-tern-look] [data-tern-leaving] {
 	}
 }
 
+/* Its wait is in here: an animation with a delay, paused, never says that it started. */
 @keyframes tern-wait {
-	from {
+	0%,
+	20% {
 		opacity: 0;
 	}
 }
