@@ -61,4 +61,27 @@ only when the person asks. On an up-to-date `main`:
 5. `git tag -a v<version> -m "Tern look <version>"`, and push the tag.
 6. `gh release create v<version> --verify-tag --title <version>`, with that version's part of `CHANGELOG.md` as notes.
 
-Then tell the person the version and the links to the pull request and the release.
+## 7. Clean up
+
+After the release, the main agent removes what this change made, in this order. Everything else stays: other branches,
+files and processes, and the person's own Pi.
+
+1. Its subagents: stop and archive them.
+2. The separate Pis it started: `npx pi-roam stop --dir <temporary folder>`, then delete the folder.
+3. Its other temporary files, scripts and screenshots, and the browsers it opened with their profiles.
+4. Its worktree: `git worktree remove <folder>`. Git refuses while something in there isn't committed: look at it with
+   `git status`, and add `--force` only if none of it is needed.
+5. In this folder, on `main`: `git fetch --prune`, then `git pull --ff-only`.
+6. Its branch, which `--delete-branch` leaves behind while a worktree uses it. Delete it only if
+   `git merge-base --is-ancestor <branch> origin/main` succeeds, as `git branch -d` alone also deletes a branch that is
+   pushed but not merged: `git branch -d <branch>`. If `origin/<branch>` is still there, check it the same way, then
+   `git push origin --delete <branch>`.
+
+This folder ends on an up-to-date `main`, with nothing of this change in `git status`; the person's own uncommitted work
+stays.
+
+Work that stops midway is cleaned up too, except for what is needed to resume: a branch that isn't merged, and its
+worktree while something in there isn't committed.
+
+Then tell the person the version, the links to the pull request and the release, and what could not be removed, if
+anything.
