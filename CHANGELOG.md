@@ -1,3 +1,7 @@
+## [Unreleased]
+
+No change to the plugin itself: `README.md` has new pictures, the compact sidebar and Tern themes among them.
+
 ## [0.1.8]
 
 ### Changed
