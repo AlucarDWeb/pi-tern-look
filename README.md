@@ -44,6 +44,8 @@ Your settings → **Tern themes**: Tern's 54 dark and 48 light themes. The page 
 you pick; Preferences → Theme says which shows. **Change Tern theme…** in the command menu lists those of the scheme on
 screen. Picking a theme turns **Tern look** to Full.
 
+![Tern themes in Your settings: the dark themes, each with its colors, and Abyss picked](docs/themes.png)
+
 Your settings → **Fonts**: the fonts installed on the Pi's machine, Nerd Fonts first, one for the interface and the answers
 and one for code and the terminal (monospaced ones only). They apply while **Tern look** is on.
 
@@ -78,6 +80,8 @@ another device may give it another.
 
 Made compact, Pi Roam's rail only hides its list; `rail-compact.css` shows the blobs of that list again, and
 `rail-compact.ts` keeps their names beside them as it scrolls.
+
+![The compact sidebar in Tern look, dark: each project is its blob, the shown session's one marked](docs/compact.png)
 
 Pi Roam draws each change of its layout in one frame; `glides.ts` finds the rail and the main area and lets them glide
 there. The layout is Pi's own, done once and never held back: what moves is a transform, a clip or a fade over it, begun
